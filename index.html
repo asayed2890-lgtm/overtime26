@@ -51,6 +51,91 @@ details.arch summary::-webkit-details-marker{display:none}
 .mini th{color:var(--mute);font-weight:600}
 .hide{display:none}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:5}
+
+.tcard{padding:8px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tb{table-layout:auto;min-width:600px;width:100%;border-collapse:collapse}
+.tb th,.tb td{white-space:nowrap}
+.tb input[type=date]{min-width:150px}
+.tb select{min-width:165px}
+.tb .hin{width:80px}
+.tb th{font-size:.75rem;color:var(--mute);font-weight:700;text-align:right;padding:6px 4px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--card)}
+.tb td{padding:6px 3px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tb tbody tr{background:color-mix(in srgb,var(--c,transparent) 12%,transparent)}
+.tb tbody td:first-child{box-shadow:inset -4px 0 0 var(--c,transparent);padding-inline-start:8px}
+.tb input,.tb select{padding:7px 4px;font-size:.8rem;border-radius:8px}
+.tb .day{font-size:.9rem;font-weight:800;color:var(--acc);margin-bottom:3px;min-height:1.2em}
+.tb .n{font-weight:800;font-size:.9rem;text-align:center;padding-inline:10px}
+.tb tfoot td{font-weight:800;border-bottom:0;padding-top:10px;background:var(--soft)}
+.xb{background:none;border:0;color:var(--danger);font:inherit;font-size:1.2rem;cursor:pointer;padding:4px;width:100%}
+.xb.arm{font-size:.7rem;font-weight:800}
+.sgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.sbox{background:var(--soft);border-radius:12px;padding:10px 12px}
+.sbox small{display:block;color:var(--mute);font-size:.75rem}
+.sbox b{font-size:1.4rem;color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:color-mix(in srgb,var(--c) 15%,transparent);border-radius:99px;padding:5px 11px;font-size:.85rem}
+.chip b{font-size:1rem}
+
+.tb th{background:var(--soft);font-size:.8rem}
+.tb th:first-child{border-radius:0 10px 0 0}.tb th:last-child{border-radius:10px 0 0 0}
+.tb .rn{color:var(--mute);font-weight:800;text-align:center;width:40px}
+.tb .dt{display:flex;gap:8px;align-items:center}
+.tb .day{display:inline-block;margin:0;min-height:0;background:var(--soft);color:var(--acc);border-radius:10px;padding:7px 12px;font-size:.85rem;font-weight:800}
+.tb .day:empty{display:none}
+.hb{display:inline-block;min-width:76px;text-align:center;border-radius:10px;padding:8px 10px;font-weight:800;font-size:.95rem;background:color-mix(in srgb,var(--c,#94a3b8) 20%,transparent)}
+.amt{color:var(--acc);font-weight:800;font-size:1rem}
+.amt.z{color:var(--mute);font-weight:700}
+.tb{min-width:720px}
+
+.hrow{display:flex;gap:22px;flex-wrap:wrap}
+.hrow>div:last-child{padding-inline-start:22px;border-inline-start:1px solid rgba(255,255,255,.35)}
+.hrow .big{font-size:1.9rem}
+.tab{font-size:.85rem;padding:10px 4px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--c) 15%,transparent);border-radius:12px;padding:10px;flex-wrap:wrap}
+.tile .te{font-size:1.5rem}
+.tile small{color:var(--mute);font-size:.78rem;display:block}
+.tile b{font-size:1.3rem}
+.tile .th{flex-basis:100%;margin-top:-2px}
+
+.tb tbody tr{background:color-mix(in srgb,var(--c,transparent) 24%,var(--card))}
+.tb tbody td:first-child{box-shadow:inset -8px 0 0 var(--c,transparent)}
+.tb select,.tb input[type=date],.tb .hin{font-weight:800;font-size:.95rem;color:var(--ink);background:var(--card)}
+.hb{background:var(--c,#64748b);color:#fff;font-size:1.05rem}
+.tb tr[style*="--c"] .day{background:var(--c);color:#fff}
+.amt{color:var(--ink);font-size:1.1rem}
+.amt.z{color:var(--mute)}
+.tile{background:var(--c);color:#fff}
+.tile small{color:rgba(255,255,255,.92)}
+.tile b{color:#fff;font-size:1.7rem}
+.tile small{font-size:1.1rem;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.tile .th{font-size:1rem;font-weight:700}
+.tile{padding:14px 12px}
+.chip{background:var(--c);color:#fff;font-weight:800;font-size:1rem;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:20}
+.sheet.hide{display:none}
+.panel{background:var(--card);width:100%;max-width:720px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:94vh;overflow:auto}
+.panel h2{margin:0 0 10px;font-size:1.2rem}
+#newDate,#hrsIn{font-size:1.2rem;font-weight:800;padding:14px}
+.dn{margin-top:8px;font-size:1.25rem;font-weight:800;color:var(--acc);min-height:1.5em}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tb2{border:3px solid transparent;border-radius:14px;padding:13px 6px;font:inherit;font-weight:800;font-size:1rem;color:#fff;background:var(--c);cursor:pointer;opacity:.6}
+.tb2.on{opacity:1;border-color:var(--ink)}
+.toast{top:calc(20px + env(safe-area-inset-top,0px));bottom:auto;z-index:30}
+
+.dbtn,.dbig{font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:center}
+.dbtn{font-size:.95rem;padding:8px 10px;min-width:130px}
+.dbig{width:100%;font-size:1.25rem;padding:14px}
+.calbox{background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:420px;margin:0 auto}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#ctitle{font-size:1.25rem;font-weight:800}
+.cnav{width:48px;height:48px;border-radius:12px;border:0;background:var(--soft);color:var(--acc);font-size:1.2rem;font-weight:800;cursor:pointer}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:rtl}
+.cdow div{text-align:center;font-size:.78rem;font-weight:800;color:var(--mute);padding:4px 0}
+.cd{aspect-ratio:1;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:1.25rem;font-weight:800;cursor:pointer}
+.cd.fri,.cdow .fri{color:#dc2626}
+.cd.tod{outline:2px solid var(--acc)}
+.cd.sel{background:var(--acc);color:var(--accInk)}
 </style>
 </head>
 <body>
@@ -64,15 +149,16 @@ details.arch summary::-webkit-details-marker{display:none}
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
 <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
 </defs></svg>
 <div class="wrap">
   <div class="hero">
     <h1><svg><use href="#i-clock"/></svg>حاسبة بدل الوقت الإضافي</h1>
-    <div class="big" id="total">0.00</div>
-    <div class="sub" id="sub">إجمالي الفترة الحالية</div>
+    <div class="hrow"><div><div class="sub">إجمالي الساعات</div><div class="big" id="htotal">0</div></div><div><div class="sub">إجمالي المبلغ</div><div class="big" id="total">0.00</div></div></div>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t1" aria-selected="true"><svg><use href="#i-list"/></svg>الفترة الحالية</button>
+    <button class="tab" role="tab" id="t3" aria-selected="false"><svg><use href="#i-chart"/></svg>الإحصائيات</button>
     <button class="tab" role="tab" id="t2" aria-selected="false"><svg><use href="#i-folder"/></svg>الأرشيف <span id="cnt"></span></button>
   </div>
 
@@ -89,12 +175,31 @@ details.arch summary::-webkit-details-marker{display:none}
     <p class="note">عند الحفظ تنتقل الأيام للأرشيف وتبدأ فترة جديدة فارغة.</p>
   </section>
 
+  <section id="p3" class="hide"><div id="sum"></div></section>
+
   <section id="p2" class="hide">
     <div id="arch"></div>
   </section>
 </div>
+<div id="sheet" class="sheet hide" role="dialog" aria-label="إضافة يوم"><div class="panel">
+  <h2>إضافة يوم</h2>
+  <label for="newDateBtn">التاريخ</label>
+  <input id="newDate" type="hidden"><button id="newDateBtn" class="dbig" type="button">اضغط لاختيار التاريخ</button>
+  <div class="dn" id="newDay"></div>
+  <label style="margin-top:12px">نوع الإضافي</label>
+  <div id="types" class="tgrid"></div>
+  <div id="hwrap" class="hide"><label for="hrsIn" style="margin-top:12px">عدد الساعات</label><input id="hrsIn" type="number" inputmode="decimal" step="any" min="0" placeholder="اكتب الساعات"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="ok" type="button">إضافة</button><button class="btn ghost" id="ok2" type="button">إضافة ومتابعة</button></div>
+  <button class="btn ghost" id="cancel" type="button" style="width:100%;margin-top:8px">إلغاء</button>
+</div></div>
+<div id="cal" class="sheet hide" style="z-index:40;align-items:center;padding:16px"><div class="calbox">
+  <div class="calhead"><button class="cnav" id="cprev" type="button" aria-label="الشهر السابق">▶</button><div id="ctitle"></div><button class="cnav" id="cnext" type="button" aria-label="الشهر التالي">◀</button></div>
+  <div class="cgrid cdow" id="cdow"></div>
+  <div class="cgrid" id="cdays"></div>
+  <div class="btns" style="margin-top:12px"><button class="btn ghost" id="ctoday" type="button">اليوم</button><button class="btn ghost" id="cclose" type="button">إغلاق</button></div>
+</div></div>
 <script>
-const TYPES={"سهرة نهاري":{h:4.725,c:"#6366f1",e:"🌤️"},"سهرة مسائي":{h:7.65,c:"#8b5cf6",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#eab308",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#f97316",e:"🌆"},"مبيت":{h:25.975,c:"#14b8a6",e:"🛏️"},"روحت ٤":{h:0,c:"#0ea5e9",e:"🚗"},"اجازة":{h:0,c:"#f43f5e",e:"🏖️"},"اخرى":{h:null,c:"#64748b",e:"✏️"}};
+const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.65,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.975,c:"#15803d",e:"🛏️"},"روحت ٤":{h:0,c:"#0e7490",e:"🚗"},"اجازة":{h:0,c:"#be185d",e:"🏖️"},"اخرى":{h:null,c:"#475569",e:"✏️"}};
 const DIV=210;
 let rows=[],salary="",archive=[];
 const $=id=>document.getElementById(id);
@@ -108,44 +213,49 @@ const dfull=d=>{if(!d)return"—";try{return new Date(d+"T12:00:00").toLocaleDat
 const icon=n=>`<svg><use href="#${n}"/></svg>`;
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 
+function chipsHtml(c){return Object.keys(TYPES).map(x=>`<span class="chip" style="--c:${TYPES[x].c};${c[x]?"":"opacity:.45"}">${TYPES[x].e} ${x}: <b>${c[x]||0}</b></span>`).join("")}
+function summarize(list){const counts={};let hours=0,total=0,days=0;list.forEach(r=>{if(!r.type)return;days++;counts[r.type]=(counts[r.type]||0)+1;hours+=r.h||0;total+=r.m||0});return{counts,hours,total,days}}
+const snap=()=>rows.map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,salary)}));
+const nh=h=>String(+(h||0).toFixed(3));
 function renderList(){
   const L=$("list");L.innerHTML="";
-  if(!rows.length){L.innerHTML='<div class="card empty">مفيش أيام لسه. اضغط "إضافة يوم".</div>'}
+  const card=document.createElement("div");card.className="card tcard";
+  card.innerHTML=`<table class="tb"><thead><tr><th>#</th><th>اليوم والتاريخ</th><th>نوع الإضافي</th><th>عدد الساعات</th><th>قيمة البدل</th><th>حذف</th></tr></thead><tbody></tbody><tfoot><tr><td colspan="3">الإجمالي</td><td class="n fh"></td><td class="n fm"></td><td></td></tr></tfoot></table>`;
+  const tb=card.querySelector("tbody");
   rows.forEach((r,i)=>{
     const t=TYPES[r.type];
-    const el=document.createElement("div");
-    el.className="card entry";el.style.setProperty("--c",t?t.c:"var(--line)");
-    const opts='<option value="">اختر النوع</option>'+Object.keys(TYPES).map(k=>`<option value="${k}" ${k===r.type?"selected":""}>${TYPES[k].e}  ${k}</option>`).join("");
-    el.innerHTML=`<button class="del" type="button">${icon("i-trash")}حذف</button>
-    <div class="grid" style="margin-top:22px">
-      <div><label>${icon("i-cal")}اليوم والتاريخ</label><input type="date" value="${r.date||""}"><div class="day">${dname(r.date)}</div></div>
-      <div><label>${icon("i-list")}نوع الإضافي</label><select>${opts}</select></div>
-      <div class="stat"><small>عدد الساعات</small>${r.type==="اخرى"?`<input class="hin" type="number" inputmode="decimal" step="any" min="0" placeholder="اكتب الساعات" value="${r.h??""}">`:`<b class="h">${t?t.h:"—"}</b>`}</div>
-      <div class="stat"><small>المبلغ</small><b class="m">${fmt(money(r,salary))}</b></div>
-    </div>`;
-    const di=el.querySelector("input");
-    di.addEventListener("click",()=>{try{di.showPicker()}catch(e){}});
-    di.addEventListener("change",()=>{r.date=di.value;el.querySelector(".day").textContent=dname(r.date);save()});
-    el.querySelector("select").addEventListener("change",e=>{r.type=e.target.value;save();renderList()});const hin=el.querySelector(".hin");if(hin)hin.addEventListener("input",()=>{r.h=hin.value;save();el.querySelector(".m").textContent=fmt(money(r,salary));totals()});
-    const del=el.querySelector(".del");let armed=false;
-    del.addEventListener("click",()=>{if(!armed){armed=true;del.textContent="اضغط للتأكيد";setTimeout(()=>{armed=false;del.innerHTML=icon("i-trash")+"حذف"},2500)}else{rows.splice(i,1);save();renderList()}});
-    L.appendChild(el);
+    const tr=document.createElement("tr");
+    if(t)tr.style.setProperty("--c",t.c);
+    const opts='<option value="">اختر</option>'+Object.keys(TYPES).map(k=>`<option value="${k}" ${k===r.type?"selected":""}>${TYPES[k].e} ${k}</option>`).join("");
+    const hcell=r.type==="اخرى"?`<input class="hin" type="number" inputmode="decimal" step="any" min="0" value="${r.h??""}">`:`<span class="hb">${t?t.h:"—"}</span>`;const mv=money(r,salary);
+    tr.innerHTML=`<td class="rn">${i+1}</td><td><div class="dt"><button class="dbtn" type="button">${r.date?r.date.replace(/-/g,"/"):"اختر التاريخ"}</button><span class="day">${dname(r.date)}</span></div></td><td><select>${opts}</select></td><td class="n">${hcell}</td><td class="n"><span class="amt m ${mv?"":"z"}">${fmt(mv)}</span></td><td><button class="xb" type="button" aria-label="حذف">×</button></td>`;
+    tr.querySelector(".dbtn").addEventListener("click",()=>openCal(r.date,v=>{r.date=v;save();renderList()}));
+    tr.querySelector("select").addEventListener("change",e=>{r.type=e.target.value;save();renderList()});
+    const hin=tr.querySelector(".hin");
+    if(hin)hin.addEventListener("input",()=>{r.h=hin.value;save();{const e=tr.querySelector(".m"),v=money(r,salary);e.textContent=fmt(v);e.classList.toggle("z",!v)}totals()});
+    const x=tr.querySelector(".xb");let armed=false;
+    x.addEventListener("click",()=>{if(!armed){armed=true;x.classList.add("arm");x.textContent="تأكيد؟";setTimeout(()=>{armed=false;x.classList.remove("arm");x.textContent="×"},2500)}else{rows.splice(i,1);save();renderList()}});
+    tb.appendChild(tr);
   });
-  totals();
+  L.appendChild(card);totals();
 }
 function totals(){
-  const t=rows.reduce((a,r)=>a+money(r,salary),0);
-  $("total").textContent=fmt(t);
-  $("sub").textContent="إجمالي الفترة الحالية · "+rows.length+" يوم";
+  const S=summarize(snap());
+  $("total").textContent=fmt(S.total);
+  $("htotal").textContent=nh(S.hours);
+  const fh=document.querySelector(".fh"),fm=document.querySelector(".fm");
+  if(fh)fh.textContent=nh(S.hours);if(fm)fm.textContent=fmt(S.total);
+  const hb={};snap().forEach(r=>{if(r.type)hb[r.type]=(hb[r.type]||0)+(r.h||0)});
+  $("sum").innerHTML=`<div class="card"><h3 style="margin:0 0 12px;font-size:1rem">إحصائيات الفترة الحالية</h3><div class="tiles">${Object.keys(TYPES).map(k=>`<div class="tile" style="--c:${TYPES[k].c};${S.counts[k]?"":"opacity:.72"}"><span class="te">${TYPES[k].e}</span><div><small>${k}</small><b>${S.counts[k]||0}</b></div><small class="th">${nh(hb[k])} ساعة</small></div>`).join("")}</div></div>`;
 }
 function renderArch(){
   $("cnt").textContent=archive.length?"("+archive.length+")":"";
   const A=$("arch");A.innerHTML="";
   if(!archive.length){A.innerHTML='<div class="card empty">الأرشيف فاضي. لما تحفظ فترة هتظهر هنا وتقدر تفتحها في أي وقت.</div>';return}
   archive.slice().reverse().forEach(p=>{
-    const d=document.createElement("details");d.className="card arch";
+    const d=document.createElement("details");d.className="card arch";const S=summarize(p.rows);
     const rowsH=p.rows.map(r=>`<tr><td>${dfull(r.date)}<br><small>${dname(r.date)}</small></td><td>${TYPES[r.type]?TYPES[r.type].e+" ":""}${r.type||"—"}</td><td>${r.h??"—"}</td><td>${fmt(r.m)}</td></tr>`).join("");
-    d.innerHTML=`<summary><div><h3>${dfull(p.from)} ← ${dfull(p.to)}</h3><small style="color:var(--mute)">${p.rows.length} يوم · المرتب ${fmt(+p.salary||0)}</small></div><span class="pill">${fmt(p.total)}</span></summary>
+    d.innerHTML=`<summary><div><h3>${dfull(p.from)} ← ${dfull(p.to)}</h3><small style="color:var(--mute)">المرتب ${fmt(+p.salary||0)} · ${nh(S.hours)} ساعة</small></div><span class="pill">${fmt(p.total)}</span></summary><div class="chips" style="margin-top:10px">${chipsHtml(S.counts)}</div>
     <table class="mini"><thead><tr><th>التاريخ</th><th>النوع</th><th>الساعات</th><th>المبلغ</th></tr></thead><tbody>${rowsH}</tbody></table>
     <div class="btns" style="margin-top:12px"><button class="btn ghost del2" type="button">${icon("i-trash")}حذف الفترة</button></div>`;
     const b=d.querySelector(".del2");let armed=false;
@@ -154,11 +264,55 @@ function renderArch(){
   });
 }
 function show(n){
-  $("p1").classList.toggle("hide",n!==1);$("p2").classList.toggle("hide",n!==2);
-  $("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);
+  [1,2,3].forEach(k=>{$("p"+k).classList.toggle("hide",n!==k);$("t"+k).setAttribute("aria-selected",n===k)});
 }
-$("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);
-$("add").onclick=()=>{rows.push({date:"",type:""});save();renderList();window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})};
+$("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);$("t3").onclick=()=>show(3);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const addDay=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return ymd(x)};
+let nt="";
+function pickType(k){nt=k;document.querySelectorAll(".tb2").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("hwrap").classList.toggle("hide",k!=="اخرى");if(k==="اخرى")setTimeout(()=>$("hrsIn").focus(),50)}
+function updDn(){$("newDay").textContent=dname($("newDate").value)}
+function setND(v){$("newDate").value=v;$("newDateBtn").textContent=v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ";updDn()}
+function openSheet(){
+  setND("");pickType("");$("hrsIn").value="";
+  $("sheet").classList.remove("hide");
+}
+function closeSheet(){$("sheet").classList.add("hide")}
+function addEntry(keep){
+  if(!$("newDate").value){toast("اختر التاريخ");return}
+  if(!nt){toast("اختر نوع الإضافي");return}
+  if(nt==="اخرى"&&$("hrsIn").value===""){toast("اكتب عدد الساعات");return}
+  rows=rows.filter(r=>r.date||r.type);
+  const e={date:$("newDate").value,type:nt};if(nt==="اخرى")e.h=$("hrsIn").value;
+  rows.push(e);save();renderList();
+  if(keep){setND("");pickType("");$("hrsIn").value="";toast("تمت الإضافة")}
+  else{closeSheet();toast("تمت الإضافة")}
+}
+Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
+$("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v));
+const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const DW=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
+let cY,cM,cSel="",cCb=null;
+function openCal(v,cb){const d=v?new Date(v+"T12:00:00"):new Date();cY=d.getFullYear();cM=d.getMonth();cSel=v||"";cCb=cb;renderCal();$("cal").classList.remove("hide")}
+function renderCal(){
+  $("ctitle").textContent=MN[cM]+" "+cY;
+  $("cdow").innerHTML=DW.map((d,i)=>`<div class="${i===6?"fri":""}">${d}</div>`).join("");
+  const off=(new Date(cY,cM,1).getDay()+1)%7,dim=new Date(cY,cM+1,0).getDate(),td=ymd(new Date());
+  let h="";for(let i=0;i<off;i++)h+="<div></div>";
+  for(let d=1;d<=dim;d++){const v=cY+"-"+pad(cM+1)+"-"+pad(d);h+=`<button type="button" class="cd${v===cSel?" sel":""}${v===td?" tod":""}${(off+d-1)%7===6?" fri":""}" data-v="${v}">${d}</button>`}
+  $("cdays").innerHTML=h;
+  $("cdays").querySelectorAll(".cd").forEach(b=>b.onclick=()=>pickDay(b.dataset.v));
+}
+function pickDay(v){$("cal").classList.add("hide");if(cCb)cCb(v)}
+$("cprev").onclick=()=>{cM--;if(cM<0){cM=11;cY--}renderCal()};
+$("cnext").onclick=()=>{cM++;if(cM>11){cM=0;cY++}renderCal()};
+$("ctoday").onclick=()=>pickDay(ymd(new Date()));
+$("cclose").onclick=()=>$("cal").classList.add("hide");
+$("cal").addEventListener("click",e=>{if(e.target===$("cal"))$("cal").classList.add("hide")});
+$("ok").onclick=()=>addEntry(false);$("ok2").onclick=()=>addEntry(true);$("cancel").onclick=closeSheet;
+$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
+$("add").onclick=openSheet;
 $("sal").addEventListener("input",e=>{salary=e.target.value;save();renderList()});
 $("close").onclick=()=>{
   const used=rows.filter(r=>r.type);
