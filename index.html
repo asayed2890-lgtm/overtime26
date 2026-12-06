@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>حاسبة بدل الوقت الإضافي</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#12302b;--mute:#5d726d;--line:#dbe5e2;--acc:#0f766e;--accInk:#fff;--soft:#e2f2ef;--danger:#b42318;
+--c1:#4f46e5;--c2:#d97706;--c3:#0284c7;--c4:#e11d48;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1816;--card:#15251f;--ink:#e6f1ee;--mute:#93aba5;--line:#27403a;--acc:#2dd4bf;--accInk:#04201c;--soft:#1a3530;--danger:#f97066;--c1:#a5b4fc;--c2:#fbbf24;--c3:#7dd3fc;--c4:#fda4af}}
+:root[data-theme="dark"]{--bg:#0d1816;--card:#15251f;--ink:#e6f1ee;--mute:#93aba5;--line:#27403a;--acc:#2dd4bf;--accInk:#04201c;--soft:#1a3530;--danger:#f97066;--c1:#a5b4fc;--c2:#fbbf24;--c3:#7dd3fc;--c4:#fda4af}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;padding:14px}
+.wrap{max-width:720px;margin:0 auto}
+svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{background:linear-gradient(135deg,#0f766e,#115e59 60%,#134e4a);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
+.hero h1{font-size:1.15rem;margin:0 0 12px;display:flex;gap:8px;align-items:center}
+.hero .big{font-size:2.1rem;font-weight:800;line-height:1.1}
+.hero .sub{opacity:.8;font-size:.85rem;margin-top:2px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.tab{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-weight:700;padding:10px;border-radius:10px;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}
+.tab[aria-selected="true"]{background:var(--acc);color:var(--accInk)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{font-size:.85rem;color:var(--mute);display:flex;gap:6px;align-items:center;margin-bottom:6px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-width:0}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.entry{border-inline-start:5px solid var(--c);position:relative}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:10px;padding:8px 10px;color:var(--ink)}
+.stat small{display:block;color:var(--mute);font-size:.75rem}
+.stat b{font-size:1.1rem}
+.day{font-size:.8rem;color:var(--mute);margin-top:4px;min-height:1.1em}
+.del{position:absolute;top:8px;left:8px;background:none;border:0;color:var(--danger);cursor:pointer;padding:6px;border-radius:8px;display:flex;align-items:center;gap:4px;font:inherit;font-size:.8rem}
+.btn{background:var(--acc);color:var(--accInk);border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.ghost{background:var(--soft);color:var(--acc)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns .btn{flex:1}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.note{color:var(--mute);font-size:.85rem;margin:8px 2px 0}
+.arch h3{margin:0;font-size:1rem}
+details.arch summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.arch summary::-webkit-details-marker{display:none}
+.pill{background:var(--soft);color:var(--acc);border-radius:99px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.mini{width:100%;border-collapse:collapse;margin-top:10px;font-size:.88rem}
+.mini th,.mini td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+.mini th{color:var(--mute);font-weight:600}
+.hide{display:none}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:5}
+</style>
+</head>
+<body>
+<svg style="display:none"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 1.9 0 2.6 5 1.3 5 3.9 0 1.1-1.1 1.9-2.5 1.9-1 0-2-.4-2.6-1.2M12 6.5v1.8M12 15.7v1.8"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1"/></symbol>
+</defs></svg>
+<div class="wrap">
+  <div class="hero">
+    <h1><svg><use href="#i-clock"/></svg>حاسبة بدل الوقت الإضافي</h1>
+    <div class="big" id="total">0.00</div>
+    <div class="sub" id="sub">إجمالي الفترة الحالية</div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t1" aria-selected="true"><svg><use href="#i-list"/></svg>الفترة الحالية</button>
+    <button class="tab" role="tab" id="t2" aria-selected="false"><svg><use href="#i-folder"/></svg>الأرشيف <span id="cnt"></span></button>
+  </div>
+
+  <section id="p1">
+    <div class="card">
+      <label for="sal"><svg><use href="#i-wallet"/></svg>المرتب</label>
+      <input id="sal" type="number" inputmode="decimal" min="0" placeholder="اكتب المرتب هنا">
+    </div>
+    <div id="list"></div>
+    <div class="btns">
+      <button class="btn ghost" id="add" type="button"><svg><use href="#i-plus"/></svg>إضافة يوم</button>
+      <button class="btn" id="close" type="button"><svg><use href="#i-save"/></svg>حفظ الفترة في الأرشيف</button>
+    </div>
+    <p class="note">عند الحفظ تنتقل الأيام للأرشيف وتبدأ فترة جديدة فارغة.</p>
+  </section>
+
+  <section id="p2" class="hide">
+    <div id="arch"></div>
+  </section>
+</div>
+<script>
+const TYPES={"سهرة نهاري":{h:4.725,c:"#6366f1",e:"🌤️"},"سهرة مسائي":{h:7.65,c:"#8b5cf6",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#eab308",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#f97316",e:"🌆"},"مبيت":{h:25.975,c:"#14b8a6",e:"🛏️"},"روحت ٤":{h:0,c:"#0ea5e9",e:"🚗"},"اجازة":{h:0,c:"#f43f5e",e:"🏖️"},"اخرى":{h:null,c:"#64748b",e:"✏️"}};
+const DIV=210;
+let rows=[],salary="",archive=[];
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+function load(){try{let d=JSON.parse(localStorage.getItem("ot2")||localStorage.getItem("ot")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[]}}catch(e){}}
+function save(){try{localStorage.setItem("ot2",JSON.stringify({rows,salary,archive}))}catch(e){}}
+const hrs=r=>{const t=TYPES[r.type];if(!t)return null;if(r.type==="اخرى"){const v=parseFloat(r.h);return isNaN(v)?null:v}return t.h};
+const money=(r,s)=>{const h=hrs(r),x=parseFloat(s);return(h===null||isNaN(x))?0:h*x/DIV};
+const dname=d=>{if(!d)return"";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long"})}catch(e){return""}};
+const dfull=d=>{if(!d)return"—";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}};
+const icon=n=>`<svg><use href="#${n}"/></svg>`;
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+
+function renderList(){
+  const L=$("list");L.innerHTML="";
+  if(!rows.length){L.innerHTML='<div class="card empty">مفيش أيام لسه. اضغط "إضافة يوم".</div>'}
+  rows.forEach((r,i)=>{
+    const t=TYPES[r.type];
+    const el=document.createElement("div");
+    el.className="card entry";el.style.setProperty("--c",t?t.c:"var(--line)");
+    const opts='<option value="">اختر النوع</option>'+Object.keys(TYPES).map(k=>`<option value="${k}" ${k===r.type?"selected":""}>${TYPES[k].e}  ${k}</option>`).join("");
+    el.innerHTML=`<button class="del" type="button">${icon("i-trash")}حذف</button>
+    <div class="grid" style="margin-top:22px">
+      <div><label>${icon("i-cal")}اليوم والتاريخ</label><input type="date" value="${r.date||""}"><div class="day">${dname(r.date)}</div></div>
+      <div><label>${icon("i-list")}نوع الإضافي</label><select>${opts}</select></div>
+      <div class="stat"><small>عدد الساعات</small>${r.type==="اخرى"?`<input class="hin" type="number" inputmode="decimal" step="any" min="0" placeholder="اكتب الساعات" value="${r.h??""}">`:`<b class="h">${t?t.h:"—"}</b>`}</div>
+      <div class="stat"><small>المبلغ</small><b class="m">${fmt(money(r,salary))}</b></div>
+    </div>`;
+    const di=el.querySelector("input");
+    di.addEventListener("click",()=>{try{di.showPicker()}catch(e){}});
+    di.addEventListener("change",()=>{r.date=di.value;el.querySelector(".day").textContent=dname(r.date);save()});
+    el.querySelector("select").addEventListener("change",e=>{r.type=e.target.value;save();renderList()});const hin=el.querySelector(".hin");if(hin)hin.addEventListener("input",()=>{r.h=hin.value;save();el.querySelector(".m").textContent=fmt(money(r,salary));totals()});
+    const del=el.querySelector(".del");let armed=false;
+    del.addEventListener("click",()=>{if(!armed){armed=true;del.textContent="اضغط للتأكيد";setTimeout(()=>{armed=false;del.innerHTML=icon("i-trash")+"حذف"},2500)}else{rows.splice(i,1);save();renderList()}});
+    L.appendChild(el);
+  });
+  totals();
+}
+function totals(){
+  const t=rows.reduce((a,r)=>a+money(r,salary),0);
+  $("total").textContent=fmt(t);
+  $("sub").textContent="إجمالي الفترة الحالية · "+rows.length+" يوم";
+}
+function renderArch(){
+  $("cnt").textContent=archive.length?"("+archive.length+")":"";
+  const A=$("arch");A.innerHTML="";
+  if(!archive.length){A.innerHTML='<div class="card empty">الأرشيف فاضي. لما تحفظ فترة هتظهر هنا وتقدر تفتحها في أي وقت.</div>';return}
+  archive.slice().reverse().forEach(p=>{
+    const d=document.createElement("details");d.className="card arch";
+    const rowsH=p.rows.map(r=>`<tr><td>${dfull(r.date)}<br><small>${dname(r.date)}</small></td><td>${TYPES[r.type]?TYPES[r.type].e+" ":""}${r.type||"—"}</td><td>${r.h??"—"}</td><td>${fmt(r.m)}</td></tr>`).join("");
+    d.innerHTML=`<summary><div><h3>${dfull(p.from)} ← ${dfull(p.to)}</h3><small style="color:var(--mute)">${p.rows.length} يوم · المرتب ${fmt(+p.salary||0)}</small></div><span class="pill">${fmt(p.total)}</span></summary>
+    <table class="mini"><thead><tr><th>التاريخ</th><th>النوع</th><th>الساعات</th><th>المبلغ</th></tr></thead><tbody>${rowsH}</tbody></table>
+    <div class="btns" style="margin-top:12px"><button class="btn ghost del2" type="button">${icon("i-trash")}حذف الفترة</button></div>`;
+    const b=d.querySelector(".del2");let armed=false;
+    b.addEventListener("click",()=>{if(!armed){armed=true;b.textContent="اضغط للتأكيد";setTimeout(()=>{armed=false;b.innerHTML=icon("i-trash")+"حذف الفترة"},2500)}else{archive=archive.filter(x=>x.id!==p.id);save();renderArch()}});
+    A.appendChild(d);
+  });
+}
+function show(n){
+  $("p1").classList.toggle("hide",n!==1);$("p2").classList.toggle("hide",n!==2);
+  $("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);
+}
+$("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);
+$("add").onclick=()=>{rows.push({date:"",type:""});save();renderList();window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})};
+$("sal").addEventListener("input",e=>{salary=e.target.value;save();renderList()});
+$("close").onclick=()=>{
+  const used=rows.filter(r=>r.type);
+  if(!used.length){toast("أضف يوم واحد على الأقل");return}
+  const dates=rows.map(r=>r.date).filter(Boolean).sort();
+  const snap=rows.map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,salary)}));
+  archive.push({id:Date.now(),from:dates[0]||"",to:dates[dates.length-1]||"",salary,total:snap.reduce((a,r)=>a+r.m,0),rows:snap});
+  rows=[];save();renderList();renderArch();toast("تم حفظ الفترة في الأرشيف");show(2);
+};
+load();if(!rows.length)rows.push({date:"",type:""});
+$("sal").value=salary;renderList();renderArch();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
