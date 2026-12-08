@@ -254,6 +254,7 @@ function summarize(list){const counts={};let hours=0,total=0,days=0;list.forEach
 const snap=()=>rows.map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,salary)}));
 const nh=h=>String(+(h||0).toFixed(3));
 function renderList(){
+  rows.sort(byDate);
   const L=$("list");L.innerHTML="";
   const card=document.createElement("div");card.className="card tcard";
   card.innerHTML=`<table class="tb"><thead><tr><th>#</th><th>اليوم والتاريخ</th><th>نوع الإضافي</th><th>عدد الساعات</th><th>قيمة البدل</th><th>حذف</th></tr></thead><tbody></tbody><tfoot><tr><td colspan="3">الإجمالي</td><td class="n fh"></td><td class="n fm"></td><td></td></tr></tfoot></table>`;
@@ -265,7 +266,7 @@ function renderList(){
     const opts='<option value="">اختر</option>'+Object.keys(TYPES).map(k=>`<option value="${k}" ${k===r.type?"selected":""}>${TYPES[k].e} ${k}</option>`).join("");
     const hcell=r.type==="اخرى"?`<input class="hin" type="number" inputmode="decimal" step="any" min="0" value="${r.h??""}">`:`<span class="hb">${t?t.h:"—"}</span>`;const mv=money(r,salary);
     tr.innerHTML=`<td class="rn">${i+1}</td><td><div class="dt"><button class="dbtn" type="button">${icon("i-cal")}${r.date?r.date.replace(/-/g,"/"):"اختر التاريخ"}</button><span class="day">${dname(r.date)}</span></div></td><td><select>${opts}</select></td><td class="n">${hcell}</td><td class="n"><span class="amt m ${mv?"":"z"}">${fmt(mv)}</span></td><td><button class="xb" type="button" aria-label="حذف">×</button></td>`;
-    tr.querySelector(".dbtn").addEventListener("click",()=>openCal(r.date,v=>{r.date=v;save();renderList()},new Set(rows.filter((x,j)=>j!==i).map(x=>x.date).filter(Boolean))));
+    tr.querySelector(".dbtn").addEventListener("click",()=>openCal(r.date,v=>{r.date=v;save();renderList()},allDates(i)));
     tr.querySelector("select").addEventListener("change",e=>{r.type=e.target.value;save();renderList()});
     const hin=tr.querySelector(".hin");
     if(hin)hin.addEventListener("input",()=>{r.h=hin.value;save();{const e=tr.querySelector(".m"),v=money(r,salary);e.textContent=fmt(v);e.classList.toggle("z",!v)}totals()});
@@ -322,7 +323,7 @@ function openSheet(){
 function closeSheet(){$("sheet").classList.add("hide")}
 function addEntry(keep){
   if(!$("newDate").value){toast("اختر التاريخ");return}
-  if(rows.some(r=>r.date===$("newDate").value)){toast("التاريخ ده مسجّل قبل كده");return}
+  if(allDates().has($("newDate").value)){toast("التاريخ ده مسجّل قبل كده (في الجدول أو الأرشيف)");return}
   if(!nt){toast("اختر نوع الإضافي");return}
   if(nt==="اخرى"&&$("hrsIn").value===""){toast("اكتب عدد الساعات");return}
   rows=rows.filter(r=>r.date||r.type);
@@ -332,7 +333,7 @@ function addEntry(keep){
   else{closeSheet();toast("تمت الإضافة")}
 }
 Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
-$("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),new Set(rows.map(r=>r.date).filter(Boolean)));
+$("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),allDates());
 const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DW=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
 let cY,cM,cSel="",cCb=null,cUsed=new Set();
@@ -343,7 +344,7 @@ function renderCal(){
   const off=(new Date(cY,cM,1).getDay()+1)%7,dim=new Date(cY,cM+1,0).getDate(),td=ymd(new Date());
   let h="";for(let i=0;i<off;i++)h+="<div></div>";
   for(let d=1;d<=dim;d++){const v=cY+"-"+pad(cM+1)+"-"+pad(d);h+=`<button type="button" class="cd${v===cSel?" sel":""}${v===td?" tod":""}${(off+d-1)%7===6?" fri":""}${cUsed.has(v)?" used":""}" data-v="${v}"${cUsed.has(v)?" disabled":""}>${d}</button>`}
-  $("cdays").innerHTML=h;$("chint").textContent=cUsed.size?"الأيام الباهتة مسجّلة بالفعل في الجدول ومش ممكن تتكرر.":"";
+  $("cdays").innerHTML=h;$("chint").textContent=cUsed.size?"الأيام الباهتة مسجّلة بالفعل (في الجدول أو الأرشيف) ومش ممكن تتكرر.":"";
   $("cdays").querySelectorAll(".cd").forEach(b=>b.onclick=()=>pickDay(b.dataset.v));
 }
 function pickDay(v){$("cal").classList.add("hide");if(cCb)cCb(v)}
@@ -400,6 +401,8 @@ $("rok").onclick=()=>{
   if(!rows.length)rows.push({date:"",type:""});
   save();$("sal").value=salary;renderList();renderArch();updLb();$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
 };
+function allDates(ex){const d=new Set();rows.forEach((r,j)=>{if(j!==ex&&r.date)d.add(r.date)});archive.forEach(p=>p.rows.forEach(r=>{if(r.date)d.add(r.date)}));return d}
+const byDate=(a,b)=>(a.date||"9999-99-99").localeCompare(b.date||"9999-99-99");
 function normNum(v){return String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫]/g,".").replace(/[,،\s]/g,"").replace(/[^0-9.]/g,"")}
 function ask(t,x,bs){
   $("dt").textContent=t;$("dx").textContent=x;const b=$("db");b.innerHTML="";
@@ -555,7 +558,7 @@ async function sendImage(p){
   const b=await tableBlob(p);
   await shareFile(b,fileFor(p).replace(/\.xlsx$/,".png"),"image/png");
 }
-load();if(!rows.length)rows.push({date:"",type:""});
+load();archive.forEach(p=>p.rows.sort(byDate));if(!rows.length)rows.push({date:"",type:""});
 $("sal").value=salary;renderList();renderArch();updLb();applySal();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
