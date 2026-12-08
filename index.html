@@ -158,6 +158,10 @@ details.arch summary::-webkit-details-marker{display:none}
 .dbtn{display:inline-flex;align-items:center;gap:6px;color:var(--acc);border-color:var(--acc)}
 .cd.used{opacity:.3;text-decoration:line-through;cursor:not-allowed}
 .btn.imp{background:#2563eb;color:#fff;flex-basis:100%}
+.bnr{background:color-mix(in srgb,#f59e0b 20%,var(--card));border:1px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:12px;font-weight:700}
+.steps{line-height:1.9;padding-inline-start:22px;margin:8px 0}
+#sqlbox{width:100%;direction:ltr;font-family:monospace;font-size:.72rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+.dupmsg{margin-top:10px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--danger) 15%,var(--card));font-weight:700;line-height:1.6}
 </style>
 </head>
 <body>
@@ -183,6 +187,7 @@ details.arch summary::-webkit-details-marker{display:none}
     <h1><svg><use href="#i-clock"/></svg>حاسبة بدل الوقت الإضافي</h1>
     <div class="hrow"><div><div class="sub">إجمالي الساعات</div><div class="big" id="htotal">0</div></div><div><div class="sub">إجمالي المبلغ</div><div class="big" id="total">0.00</div></div></div>
   </div>
+  <div id="bnr" class="bnr hide"><div id="bnrt"></div><div class="btns" style="margin-top:10px"><button class="btn" id="bnrok" type="button">حفظ نسخة الآن</button><button class="btn ghost" id="bnrno" type="button">لاحقًا</button></div></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t1" aria-selected="true"><svg><use href="#i-list"/></svg>الفترة الحالية</button>
     <button class="tab" role="tab" id="t3" aria-selected="false"><svg><use href="#i-chart"/></svg>الإحصائيات</button>
@@ -207,11 +212,13 @@ details.arch summary::-webkit-details-marker{display:none}
   <section id="p2" class="hide">
     <div class="card">
       <h3 style="margin:0 0 6px;font-size:1rem">النسخ الاحتياطي</h3>
-      <div class="note" id="lb" style="margin:0 0 10px"></div>
+      <div class="note" id="lb" style="margin:0 0 6px"></div>
+      <div class="note" id="pst" style="margin:0 0 10px"></div>
       <div class="btns"><button class="btn" id="bk" type="button"><svg><use href="#i-save"/></svg>حفظ نسخة احتياطية</button><button class="btn ghost" id="rs" type="button"><svg><use href="#i-folder"/></svg>استعادة من نسخة</button></div>
       <input id="rf" type="file" accept=".json,application/json" class="hide">
       <div id="rcf" class="hide" style="margin-top:12px;background:var(--soft);border-radius:12px;padding:12px"><div id="rtxt" style="font-weight:700;margin-bottom:10px"></div><div class="btns"><button class="btn" id="rok" type="button">تأكيد الاستعادة</button><button class="btn ghost" id="rno" type="button">إلغاء</button></div></div>
     </div>
+    <div class="card" id="synccard"><h3 style="margin:0 0 6px;font-size:1rem">المزامنة السحابية (Supabase)</h3><div class="note" id="syncst" style="margin:0 0 10px;white-space:pre-line"></div><div class="btns" id="syncbtns"></div></div>
     <div id="arch"></div>
   </section>
 </div>
@@ -225,6 +232,20 @@ details.arch summary::-webkit-details-marker{display:none}
   <div id="hwrap" class="hide"><label for="hrsIn" style="margin-top:12px">عدد الساعات</label><input id="hrsIn" type="number" inputmode="decimal" step="any" min="0" placeholder="اكتب الساعات"></div>
   <div class="btns" style="margin-top:14px"><button class="btn" id="ok" type="button">إضافة</button><button class="btn ghost" id="ok2" type="button">إضافة ومتابعة</button></div>
   <button class="btn ghost" id="cancel" type="button" style="width:100%;margin-top:8px">إلغاء</button>
+</div></div>
+<div id="ssheet" class="sheet hide" role="dialog" aria-label="إعداد المزامنة"><div class="panel">
+  <h2>إعداد المزامنة</h2>
+  <details style="margin-bottom:12px"><summary style="font-weight:800;cursor:pointer;color:var(--acc)">طريقة الإعداد (مرة واحدة)</summary>
+    <ol class="steps"><li>اعمل حساب مجاني على <b>supabase.com</b> وأنشئ مشروع جديد (New project).</li><li>افتح <b>SQL Editor</b> والصق الكود (زر «نسخ كود SQL» تحت) واضغط <b>Run</b>.</li><li>من <b>Project Settings ← API</b> انسخ <b>Project URL</b> ومفتاح <b>anon / publishable</b> والصقهم هنا.</li><li>اكتب إيميلك وكلمة سر واضغط «إنشاء حساب». لو طلب تأكيد الإيميل، أكّده من الرسالة وبعدها اضغط «تسجيل الدخول».</li></ol>
+    <textarea id="sqlbox" readonly rows="6"></textarea>
+  </details>
+  <label for="sUrl">Project URL</label><input id="sUrl" type="text" inputmode="url" autocomplete="off" dir="ltr" placeholder="https://xxxx.supabase.co">
+  <label for="sKey" style="margin-top:10px">مفتاح anon / publishable</label><input id="sKey" type="text" autocomplete="off" dir="ltr" placeholder="eyJ... أو sb_publishable_...">
+  <label for="sMail" style="margin-top:10px">الإيميل</label><input id="sMail" type="email" autocomplete="off" dir="ltr">
+  <label for="sPass" style="margin-top:10px">كلمة السر (٦ أحرف على الأقل)</label><input id="sPass" type="password" autocomplete="off" dir="ltr">
+  <div id="smsg" class="dupmsg hide"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="sin" type="button">تسجيل الدخول</button><button class="btn ghost" id="sup" type="button">إنشاء حساب</button></div>
+  <div class="btns" style="margin-top:8px"><button class="btn ghost" id="ssql" type="button">نسخ كود SQL</button><button class="btn ghost" id="sclose" type="button">إغلاق</button></div>
 </div></div>
 <div id="dlg" class="sheet hide" style="z-index:50" role="dialog"><div class="panel"><h2 id="dt"></h2><p id="dx"></p><div id="db"></div></div></div>
 <div id="cal" class="sheet hide" style="z-index:40;align-items:center;padding:16px"><div class="calbox">
@@ -241,7 +262,7 @@ let rows=[],salary="",archive=[],lastBackup="",hideSal=false;
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 function load(){try{let d=JSON.parse(localStorage.getItem("ot2")||localStorage.getItem("ot")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal}}catch(e){}}
-function save(){try{localStorage.setItem("ot2",JSON.stringify({rows,salary,archive,lastBackup,hideSal}))}catch(e){}}
+function save(){try{localStorage.setItem("ot2",JSON.stringify({rows,salary,archive,lastBackup,hideSal}))}catch(e){}try{onSaved()}catch(e){}}
 const hrs=r=>{const t=TYPES[r.type];if(!t)return null;if(r.type==="اخرى"){const v=parseFloat(r.h);return isNaN(v)?null:v}return t.h};
 const money=(r,s)=>{const h=hrs(r),x=parseFloat(s);return(h===null||isNaN(x))?0:h*x/DIV};
 const dname=d=>{if(!d)return"";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long"})}catch(e){return""}};
@@ -371,13 +392,6 @@ function doClose(){
 
 }
 function updLb(){$("lb").textContent=lastBackup?"آخر نسخة احتياطية: "+dfull(lastBackup):(archive.length?"لم تحفظ نسخة احتياطية بعد. يُفضّل حفظ واحدة الآن.":"احفظ نسخة من بياناتك وأرشيفك في ملف على موبايلك.")}
-$("bk").onclick=()=>{
-  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive};
-  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="overtime-backup-"+ymd(new Date())+".json";
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  lastBackup=ymd(new Date());save();updLb();toast("تم حفظ النسخة الاحتياطية");
-};
 let pend=null;
 $("rs").onclick=()=>$("rf").click();
 $("rf").onchange=e=>{
@@ -502,13 +516,16 @@ const MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const dnX=d=>d?dname(d):"";
 const fileFor=p=>"overtime-"+(p.from||"period")+"_"+(p.to||"")+".xlsx";
 function archInfo(p,n){return{title:"فترة محفوظة",sheetName:"فترة "+(n||""),from:p.from,to:p.to,salary:hideSal?null:(+p.salary||0),rows:p.rows}}
-async function shareFile(data,fname,mime){
-  let file=null;try{file=new File([data],fname,{type:mime})}catch(e){}
-  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:fname});return}catch(e){if(e&&e.name==="AbortError")return}
+async function shareFile(data,fname,mime,alt){
+  const mk=m=>{try{return new File([data],fname,{type:m})}catch(e){return null}};
+  for(const m of [mime].concat(alt?[alt]:[])){
+    const f=mk(m);
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:fname});return true}catch(e){if(e&&e.name==="AbortError")return false}
+    }
   }
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=fname;
-  document.body.appendChild(a);a.click();a.remove();toast("تم تحميل الملف، ابعته من تطبيق الملفات");
+  document.body.appendChild(a);a.click();a.remove();toast("تم تحميل الملف، ابعته من تطبيق الملفات");return true;
 }
 async function sendXlsx(infos,fname){
   if(!infos.length||!infos.some(i=>i.rows.length)){toast("مفيش بيانات للإرسال");return}
@@ -558,8 +575,180 @@ async function sendImage(p){
   const b=await tableBlob(p);
   await shareFile(b,fileFor(p).replace(/\.xlsx$/,".png"),"image/png");
 }
+
+/* ================= نسخ احتياطي + مزامنة سحابية ================= */
+let bnrOff=false;
+async function doBackup(){
+  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive};
+  const ok=await shareFile(JSON.stringify(data),"overtime-backup-"+ymd(new Date())+".json","application/json","text/plain");
+  if(ok){lastBackup=ymd(new Date());save();updLb();updBnr();toast("تم حفظ النسخة الاحتياطية")}
+}
+$("bk").onclick=doBackup;$("bnrok").onclick=doBackup;$("bnrno").onclick=()=>{bnrOff=true;updBnr()};
+function updBnr(){
+  const old=lastBackup?(Date.now()-new Date(lastBackup+"T12:00:00").getTime())>7*864e5:true;
+  const due=hasData()&&!bnrOff&&old&&!(syOn()&&!sy.dirty&&sy.last);
+  $("bnr").classList.toggle("hide",!due);
+  if(due)$("bnrt").textContent=lastBackup?"مر أكتر من أسبوع على آخر نسخة احتياطية. احفظ نسخة عشان بياناتك تفضل في أمان.":"لسه ما حفظتش نسخة احتياطية من بياناتك. احفظ واحدة دلوقتي.";
+}
+function updPst(){
+  if(!(navigator.storage&&navigator.storage.persisted))return;
+  navigator.storage.persisted().then(p=>{$("pst").textContent=p?"🔒 التخزين الدائم مفعّل: المتصفح مش هيمسح بياناتك من نفسه.":"التخزين الدائم غير مفعّل: المتصفح ممكن يمسح البيانات لو مساحة الموبايل قلّت."}).catch(()=>{});
+}
+const SYNC_SQL=`create table if not exists public.overtime_state (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  rev integer not null default 1,
+  updated_at timestamptz not null default now()
+);
+alter table public.overtime_state enable row level security;
+grant select, insert, update on public.overtime_state to authenticated;
+drop policy if exists "own select" on public.overtime_state;
+drop policy if exists "own insert" on public.overtime_state;
+drop policy if exists "own update" on public.overtime_state;
+create policy "own select" on public.overtime_state for select to authenticated using (auth.uid() = user_id);
+create policy "own insert" on public.overtime_state for insert to authenticated with check (auth.uid() = user_id);
+create policy "own update" on public.overtime_state for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+let sy={url:"",key:"",email:"",uid:"",at:"",rt:"",exp:0,rev:0,dirty:false,last:""};
+let applying=false,syncing=false,pushT=null,syStatus="",conflictOpen=false;
+function loadSync(){try{const d=JSON.parse(localStorage.getItem("ot_sync")||"null");if(d)sy=Object.assign(sy,d)}catch(e){}}
+function saveSync(){try{localStorage.setItem("ot_sync",JSON.stringify(sy))}catch(e){}}
+function syOn(){return !!(sy.url&&sy.key&&sy.rt)}
+function onSaved(){if(syOn()&&!applying){sy.dirty=true;saveSync();schedPush()}updBnr()}
+function schedPush(){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(false),2500)}
+const canon=o=>Array.isArray(o)?"["+o.map(canon).join(",")+"]":(o&&typeof o==="object")?"{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+canon(o[k])).join(",")+"}":JSON.stringify(o);
+const hasData=()=>rows.some(r=>r.date||r.type)||archive.length>0||!!salary;
+const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive}));
+const fmtT=i=>{try{return new Date(i).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return i}};
+function errAr(d){
+  const m=String((d&&(d.msg||d.message||d.error_description||d.error))||"");
+  if(/already|registered/i.test(m))return "الإيميل ده مسجّل قبل كده. اضغط تسجيل الدخول.";
+  if(/invalid login|invalid credentials/i.test(m))return "الإيميل أو كلمة السر غلط.";
+  if(/not confirmed/i.test(m))return "أكّد الإيميل الأول من الرسالة اللي وصلتك، وبعدها سجّل الدخول.";
+  if(/password/i.test(m)&&/6|short|weak/i.test(m))return "كلمة السر ضعيفة. استخدم ٦ أحرف على الأقل.";
+  if(/invalid api key|apikey/i.test(m))return "المفتاح غلط. انسخ anon / publishable key من Project Settings ← API.";
+  return m||"حصل خطأ غير متوقع.";
+}
+function setSession(d){sy.at=d.access_token;sy.rt=d.refresh_token||sy.rt;sy.exp=d.expires_at||(Date.now()/1000+(d.expires_in||3600));if(d.user){sy.uid=d.user.id;sy.email=d.user.email||sy.email}saveSync()}
+async function ensureToken(force){
+  if(!force&&sy.exp-Date.now()/1000>60)return;
+  const r=await fetch(sy.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:sy.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:sy.rt})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.access_token){const e=new Error(errAr(d));e.auth=true;throw e}
+  setSession(d);
+}
+async function sb(path,opt){
+  await ensureToken();
+  const o=Object.assign({},opt||{});o.headers=Object.assign({apikey:sy.key,Authorization:"Bearer "+sy.at,"Content-Type":"application/json"},o.headers||{});
+  const r=await fetch(sy.url+path,o);
+  if(!r.ok&&r.status!==409){const d=await r.json().catch(()=>({}));const e=new Error(errAr(d));e.status=r.status;throw e}
+  return r;
+}
+function setSt(t){syStatus=t;updSync()}
+function applyRemote(remote){
+  applying=true;
+  const d=remote.data||{};
+  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];
+  archive.forEach(p=>p.rows.sort(byDate));
+  if(!rows.length)rows.push({date:"",type:""});
+  save();$("sal").value=salary;renderList();renderArch();
+  applying=false;
+  sy.rev=remote.rev;sy.dirty=false;sy.last=new Date().toISOString();saveSync();
+  syStatus="";updSync();updBnr();
+}
+const lastD=l=>{const d=(l||[]).map(r=>r.date).filter(Boolean).sort().pop();return d?" (آخر يوم: "+d.replace(/-/g,"/")+")":""};
+function askConflict(remote){
+  if(conflictOpen)return;conflictOpen=true;
+  const rd=remote.data||{};
+  ask("اختلاف بين الموبايل والسحابة","السحابة: "+((rd.archive||[]).length)+" فترة في الأرشيف، و"+((rd.rows||[]).length)+" يوم في الفترة الحالية"+lastD(rd.rows)+".\nالموبايل: "+archive.length+" فترة في الأرشيف، و"+rows.filter(r=>r.date||r.type).length+" يوم في الفترة الحالية"+lastD(rows)+".\n\nاختار النسخة اللي تعتمد عليها. التانية هتتبدّل.",[
+    {label:"استخدم نسخة السحابة",danger:1,fn:()=>{conflictOpen=false;applyRemote(remote);toast("تم تحميل بيانات السحابة")}},
+    {label:"ارفع نسخة الموبايل للسحابة",fn:()=>{conflictOpen=false;sy.rev=remote.rev;sy.dirty=true;saveSync();syncNow(true)}},
+    {label:"لاحقًا",ghost:1,fn:()=>{conflictOpen=false;setSt("في اختلاف مستني قرارك")}}]);
+}
+async function syncOnce(){
+  const r=await sb("/rest/v1/overtime_state?select=data,rev&user_id=eq."+sy.uid);
+  const remote=(await r.json())[0];
+  const mine=canon(payload());
+  const done=()=>{sy.last=new Date().toISOString();saveSync()};
+  const pushed=async(rev,res)=>{ // after a successful write
+    sy.rev=rev;sy.dirty=canon(payload())!==mine;done();
+    if(sy.dirty)schedPush();
+  };
+  if(!remote){
+    if(hasData()||sy.dirty){
+      const w=await sb("/rest/v1/overtime_state",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({user_id:sy.uid,data:payload(),rev:1})});
+      if(w.status===409)return "retry";
+      await pushed(1);
+    }else{sy.rev=0;sy.dirty=false;done()}
+    return "ok";
+  }
+  if(mine===canon(remote.data)){sy.rev=remote.rev;sy.dirty=false;done();return "ok"}
+  if(sy.rev===remote.rev){
+    const w=await sb("/rest/v1/overtime_state?user_id=eq."+sy.uid+"&rev=eq."+remote.rev,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({data:payload(),rev:remote.rev+1,updated_at:new Date().toISOString()})});
+    const a=await w.json();
+    if(!a.length)return "retry";
+    await pushed(remote.rev+1);return "ok";
+  }
+  if((sy.rev>0&&!sy.dirty)||(sy.rev===0&&!hasData())){applyRemote(remote);return "ok"}
+  askConflict(remote);return "conflict";
+}
+async function syncNow(manual){
+  if(!syOn()||syncing)return;
+  if(!navigator.onLine){setSt("غير متصل — هتتزامن أول ما النت يرجع");if(manual)toast("مفيش اتصال بالإنترنت");return}
+  syncing=true;setSt("جاري المزامنة...");
+  try{
+    let res="retry";for(let i=0;i<3&&res==="retry";i++)res=await syncOnce();
+    if(res==="ok"){syStatus="";updSync();if(manual)toast("تمت المزامنة")}
+    else if(res==="conflict"){/* dialog open */}
+    else setSt("حصل تعارض، جرّب تاني بعد شوية");
+  }catch(e){
+    if(e&&e.auth){sy.rt="";saveSync();setSt("انتهت الجلسة، سجّل الدخول تاني");}
+    else if(e instanceof TypeError)setSt("غير متصل — هتتزامن أول ما النت يرجع");
+    else setSt("خطأ في المزامنة: "+(e&&e.message||""));
+    if(manual&&!(e&&e.auth))toast("تعذّرت المزامنة");
+  }finally{syncing=false;updBnr()}
+}
+function updSync(){
+  const on=syOn(),cfg=!!(sy.url&&sy.key);
+  let t,b;
+  if(on){t="✅ متصل بالسحابة: "+sy.email+"\n"+(syStatus||(sy.last?"آخر مزامنة: "+fmtT(sy.last):"لسه ما اتزامنش"));
+    b='<button class="btn" id="syn" type="button">'+icon("i-undo")+'مزامنة الآن</button><button class="btn ghost" id="syo" type="button">تسجيل الخروج</button>'}
+  else{t=cfg?(syStatus||"سجّل الدخول تاني عشان تكمّل المزامنة."):"بياناتك على الموبايل بس. فعّل المزامنة عشان تتحفظ نسخة في السحابة تلقائيًا وتقدر ترجّعها لو الموبايل ضاع.";
+    b='<button class="btn" id="syi" type="button">'+(cfg?"تسجيل الدخول":"إعداد المزامنة")+'</button>'}
+  $("syncst").textContent=t;$("syncbtns").innerHTML=b;
+  const n=$("syn"),o=$("syo"),i=$("syi");
+  if(n)n.onclick=()=>syncNow(true);
+  if(o)o.onclick=()=>ask("تسجيل الخروج من السحابة؟","بياناتك هتفضل على الموبايل زي ما هي، بس المزامنة هتقف لحد ما تسجّل الدخول تاني.",[{label:"تسجيل الخروج",danger:1,fn:()=>{sy.at="";sy.rt="";sy.uid="";sy.exp=0;saveSync();syStatus="";updSync();updBnr()}},{label:"إلغاء",ghost:1}]);
+  if(i)i.onclick=openS;
+}
+function openS(){$("sUrl").value=sy.url||"";$("sKey").value=sy.key||"";$("sMail").value=sy.email||"";$("sPass").value="";$("sqlbox").value=SYNC_SQL;smsg("");$("ssheet").classList.remove("hide")}
+function closeS(){$("ssheet").classList.add("hide")}
+function smsg(t){$("smsg").textContent=t;$("smsg").classList.toggle("hide",!t)}
+const normUrl=u=>{u=u.trim().replace(/\/+$/,"");if(u&&!/^https?:\/\//i.test(u))u="https://"+u;return u};
+async function authGo(kind){
+  const url=normUrl($("sUrl").value),key=$("sKey").value.trim(),email=$("sMail").value.trim(),pass=$("sPass").value;
+  if(!url||!key||!email||pass.length<6){smsg("املا كل الخانات (كلمة السر ٦ أحرف على الأقل).");return}
+  smsg("");$("sin").disabled=$("sup").disabled=true;
+  try{
+    const r=await fetch(url+(kind==="up"?"/auth/v1/signup":"/auth/v1/token?grant_type=password"),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({email,password:pass})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){smsg(errAr(d));return}
+    if(!d.access_token){smsg("تم إنشاء الحساب. افتح الإيميل وأكّد الحساب، وبعدها اضغط تسجيل الدخول.");return}
+    sy={url,key,email,uid:"",at:"",rt:"",exp:0,rev:0,dirty:hasData(),last:""};
+    setSession(d);closeS();syStatus="";updSync();toast("تم الاتصال بالسحابة");
+    await syncNow(true);
+  }catch(e){smsg("مفيش اتصال، أو Project URL غلط. اتأكد من الإنترنت ومن الرابط.")}
+  finally{$("sin").disabled=$("sup").disabled=false}
+}
+$("sin").onclick=()=>authGo("in");$("sup").onclick=()=>authGo("up");$("sclose").onclick=closeS;
+$("ssheet").addEventListener("click",e=>{if(e.target===$("ssheet"))closeS()});
+$("ssql").onclick=async()=>{try{await navigator.clipboard.writeText(SYNC_SQL);toast("تم نسخ كود SQL")}catch(e){$("sqlbox").select();toast("انسخ الكود من الخانة يدويًا")}};
+window.addEventListener("online",()=>syncNow(false));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syOn()&&!syncing)syncNow(false)});
+loadSync();
 load();archive.forEach(p=>p.rows.sort(byDate));if(!rows.length)rows.push({date:"",type:""});
 $("sal").value=salary;renderList();renderArch();updLb();applySal();
+updSync();updBnr();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(updPst).catch(updPst)}catch(e){updPst()}
+if(syOn())syncNow(false);
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
