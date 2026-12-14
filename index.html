@@ -249,35 +249,6 @@ body .dbtn,body .dbig{color:var(--acc);border-color:var(--tq)}
 body .dbig.empty{background:linear-gradient(135deg,#3ee6d6,#20CDBB);color:#04252a;border-color:transparent}
 body .cd.sel{background:var(--tq);color:#04252a}
 
-/* ===== المظهر الفاتح: ألوان أهدى وتباين أوضح ===== */
-:root[data-theme="light"]{--bg:#e9f3f2;--card:#ffffff;--cardbg:#ffffff;--ink:#0f2b2f;--mute:#4d6a6a;--line:#c3dbd8;--acc:#0a7f73;--accInk:#04252a;--soft:#dff2ef;--danger:#c53030;--t1:#0a7f73;--t3:#6a3fd1;--t2:#a85d00}
-:root[data-theme="light"] body{background:linear-gradient(180deg,#e2f1ef 0%,#f3f9f8 42%,#eaf4f3 100%) fixed}
-:root[data-theme="light"] body .card,:root[data-theme="light"] body .tabs{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(10,70,70,.08)}
-:root[data-theme="light"] body .hero{box-shadow:0 8px 22px rgba(10,70,150,.28),inset 0 1px 0 rgba(255,255,255,.2)}
-:root[data-theme="light"] input,:root[data-theme="light"] select{background:#fff;border-color:#b7d3cf;color:var(--ink)}
-:root[data-theme="light"] body .salcard{background:linear-gradient(180deg,#dcf6f2,#fff 70%);border-color:#20CDBB;box-shadow:0 4px 16px rgba(32,205,187,.2)}
-:root[data-theme="light"] body #sal{background:#fff;border-color:#20CDBB}
-:root[data-theme="light"] .tb th{background:#e3f3f0;color:#3d5f5f}
-:root[data-theme="light"] .tb tbody tr{background:color-mix(in srgb,var(--c,transparent) 15%,#fff)}
-:root[data-theme="light"] .tb tbody td{border-bottom-color:#d3e6e3}
-:root[data-theme="light"] .tb tfoot td{background:#dff2ef}
-:root[data-theme="light"] body .dbtn,:root[data-theme="light"] body .dbig{background:#fff;color:#0a7f73;border-color:#20CDBB}
-:root[data-theme="light"] .tb select{background:#fff}
-:root[data-theme="light"] body .tab{background:#fff}
-:root[data-theme="light"] body .tab#t1{border-color:color-mix(in srgb,#0a7f73 55%,#fff)}
-:root[data-theme="light"] body .tab#t3{border-color:color-mix(in srgb,#6a3fd1 55%,#fff)}
-:root[data-theme="light"] body .tab#t2{border-color:color-mix(in srgb,#a85d00 55%,#fff)}
-:root[data-theme="light"] body .tab#t1[aria-selected="true"]{background:linear-gradient(135deg,#3ee6d6,#20CDBB);color:#04252a;border-color:transparent}
-:root[data-theme="light"] body .tab#t3[aria-selected="true"]{background:linear-gradient(135deg,#a98aff,#9870F5 60%,#7c55e8);color:#fff;border-color:transparent}
-:root[data-theme="light"] body .tab#t2[aria-selected="true"]{background:linear-gradient(135deg,#f6a734,#E8890B 55%,#c96f05);color:#fff;border-color:transparent}
-:root[data-theme="light"] body .btn.ghost{background:#e3f6f3;color:#0a7f73;border-color:#9fe3da}
-:root[data-theme="light"] body .btn#ok2,:root[data-theme="light"] body .btn#sup{background:#dff5e7;color:#0f6f34;border-color:#8fd9ab}
-:root[data-theme="light"] body .btn#rs,:root[data-theme="light"] body .btn.rst{background:#ece6ff;color:#5a36c9;border-color:#c9b8f7}
-:root[data-theme="light"] body .btn#syo{background:#ffeccd;color:#9a5a00;border-color:#f3c77c}
-:root[data-theme="light"] body .btn.cancel,:root[data-theme="light"] body .btn.del2,:root[data-theme="light"] body .btn.ghost.dng,:root[data-theme="light"] body .btn.ghost.cancel{background:#fde3e3;color:#b42323;border-color:#f2a9a9}
-:root[data-theme="light"] .chip{box-shadow:none}
-:root[data-theme="light"] .pill{background:#dff2ef;color:#0a7f73}
-:root[data-theme="light"] .panel{background:#fff}
 </style>
 </head>
 <body>
@@ -382,7 +353,7 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <div class="cgrid cdow" id="cdow"></div>
   <div class="cgrid" id="cdays"></div>
   <div class="note" id="chint" style="margin:8px 0 0"></div>
-  <div class="btns" style="margin-top:12px"><button class="btn ghost" id="ctoday" type="button">اليوم</button><button class="btn ghost cancel" id="cclose" type="button">إغلاق</button></div>
+  <div class="btns" style="margin-top:12px"><button class="btn ghost cancel" id="cclose" type="button" style="width:100%">إلغاء</button></div>
 </div></div>
 <script src="config.js"></script>
 <script>
@@ -406,8 +377,10 @@ function summarize(list){const counts={};let hours=0,total=0,days=0;list.forEach
 const snap=()=>rows.map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,salary)}));
 const nh=h=>String(+(h||0).toFixed(3));
 function renderList(){
+  rows=rows.filter(r=>r.date||r.type);
   rows.sort(byDate);
   const L=$("list");L.innerHTML="";
+  if(!rows.length){L.innerHTML='<div class="card empty">لسه ما أضفتش أيام. اضغط «إضافة يوم» تحت.</div>';totals();return}
   const card=document.createElement("div");card.className="card tcard";
   card.innerHTML=`<table class="tb"><thead><tr><th>#</th><th>اليوم والتاريخ</th><th>نوع الإضافي</th><th>عدد الساعات</th><th class="col-amt">قيمة البدل</th><th>حذف</th></tr></thead><tbody></tbody><tfoot><tr><td colspan="3">الإجمالي</td><td class="n fh"></td><td class="n fm col-amt"></td><td></td></tr></tfoot></table>`;
   const tb=card.querySelector("tbody");
@@ -415,19 +388,15 @@ function renderList(){
     const t=TYPES[r.type];
     const tr=document.createElement("tr");
     if(t)tr.style.setProperty("--c",t.c);
-    const opts='<option value="">اختر</option>'+Object.keys(TYPES).map(k=>`<option value="${k}" ${k===r.type?"selected":""}>${TYPES[k].e} ${k}</option>`).join("");
-    const hcell=r.type==="اخرى"?`<input class="hin" type="number" inputmode="decimal" step="any" min="0" value="${r.h??""}">`:`<span class="hb">${t?t.h:"—"}</span>`;const mv=money(r,salary);
-    tr.innerHTML=`<td class="rn">${i+1}</td><td><div class="dt"><button class="dbtn" type="button">${icon("i-cal")}${r.date?r.date.replace(/-/g,"/"):"اختر التاريخ"}</button><span class="day">${dname(r.date)}</span></div></td><td><select>${opts}</select></td><td class="n">${hcell}</td><td class="n col-amt"><span class="amt m ${mv?"":"z"}">${fmt(mv)}</span></td><td><button class="xb" type="button" aria-label="حذف">×</button></td>`;
-    tr.querySelector(".dbtn").addEventListener("click",()=>openCal(r.date,v=>{r.date=v;save();renderList()},allDates(i)));
-    tr.querySelector("select").addEventListener("change",e=>{r.type=e.target.value;save();renderList()});
-    const hin=tr.querySelector(".hin");
-    if(hin)hin.addEventListener("input",()=>{r.h=hin.value;save();{const e=tr.querySelector(".m"),v=money(r,salary);e.textContent=fmt(v);e.classList.toggle("z",!v)}totals()});
+    const hv=hrs(r),mv=money(r,salary);
+    tr.innerHTML=`<td class="rn">${i+1}</td><td><div class="dt"><span class="dtx">${r.date?r.date.replace(/-/g,"/"):"—"}</span><span class="day">${dname(r.date)}</span></div></td><td class="ty">${t?t.e+" ":""}${r.type||"—"}</td><td class="n"><span class="hb">${hv==null?"—":nh(hv)}</span></td><td class="n col-amt"><span class="amt ${mv?"":"z"}">${fmt(mv)}</span></td><td><button class="xb" type="button" aria-label="حذف">×</button></td>`;
     const x=tr.querySelector(".xb");let armed=false;
     x.addEventListener("click",()=>{if(!armed){armed=true;x.classList.add("arm");x.textContent="تأكيد؟";setTimeout(()=>{armed=false;x.classList.remove("arm");x.textContent="×"},2500)}else{rows.splice(i,1);save();renderList()}});
     tb.appendChild(tr);
   });
   L.appendChild(card);totals();
 }
+
 function totals(){
   const S=summarize(snap());
   $("total").textContent=fmt(S.total);
@@ -504,7 +473,6 @@ function renderCal(){
 function pickDay(v){$("cal").classList.add("hide");if(cCb)cCb(v)}
 $("cprev").onclick=()=>{cM--;if(cM<0){cM=11;cY--}renderCal()};
 $("cnext").onclick=()=>{cM++;if(cM>11){cM=0;cY++}renderCal()};
-$("ctoday").onclick=()=>pickDay(ymd(new Date()));
 $("cclose").onclick=()=>$("cal").classList.add("hide");
 $("cal").addEventListener("click",e=>{if(e.target===$("cal"))$("cal").classList.add("hide")});
 $("ok").onclick=()=>addEntry(false);$("ok2").onclick=()=>addEntry(true);$("cancel").onclick=closeSheet;
