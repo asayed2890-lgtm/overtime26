@@ -123,6 +123,11 @@ details.arch summary::-webkit-details-marker{display:none}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tb2{border:3px solid transparent;border-radius:14px;padding:13px 6px;font:inherit;font-weight:800;font-size:1rem;color:#fff;background:var(--c);cursor:pointer;opacity:.6}
 .tb2.on{opacity:1;border-color:var(--ink)}
+.errmsg{margin-top:14px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--danger) 15%,var(--card));color:var(--danger);border:2px solid var(--danger);font-weight:800;line-height:1.6}
+.errmsg+.btns{margin-top:8px!important}
+.bad{outline:3px solid var(--danger);outline-offset:2px;border-radius:14px}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.errmsg.shk{animation:shk .3s}
 .toast{top:calc(20px + env(safe-area-inset-top,0px));bottom:auto;z-index:30}
 
 .dbtn,.dbig{font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:center}
@@ -320,6 +325,7 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <label style="margin-top:12px">نوع الإضافي</label>
   <div id="types" class="tgrid"></div>
   <div id="hwrap" class="hide"><label for="hrsIn" style="margin-top:12px">عدد الساعات</label><input id="hrsIn" type="number" inputmode="decimal" step="any" min="0" placeholder="اكتب الساعات"></div>
+  <div id="err" class="errmsg hide" role="alert" aria-live="assertive"></div>
   <div class="btns" style="margin-top:14px"><button class="btn" id="ok" type="button">إضافة</button><button class="btn ghost" id="ok2" type="button">إضافة ومتابعة</button></div>
   <button class="btn ghost cancel" id="cancel" type="button" style="width:100%;margin-top:8px">إلغاء</button>
 </div></div>
@@ -358,8 +364,9 @@ body .cd.sel{background:var(--tq);color:#04252a}
 <script src="config.js"></script>
 <script>
 const OT_CONFIG=Object.assign({url:"",key:""},window.OT_CONFIG||{});
-const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.65,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.975,c:"#15803d",e:"🛏️"},"روحت ٤":{h:0,c:"#0e7490",e:"🚗"},"اجازة":{h:0,c:"#be185d",e:"🏖️"},"اخرى":{h:null,c:"#475569",e:"✏️"}};
+const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.475,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.8,c:"#15803d",e:"🛏️"},"روحت ٤":{h:0,c:"#0e7490",e:"🚗"},"اجازة":{h:0,c:"#be185d",e:"🏖️"},"اخرى":{h:null,c:"#475569",e:"✏️"}};
 const DIV=210;
+function fixArch(){let ch=false;(archive||[]).forEach(p=>{if(!p||!Array.isArray(p.rows))return;let pc=false;const sv=parseFloat(p.salary);p.rows.forEach(r=>{const t=TYPES[r.type];if(!t||r.type==="اخرى"||t.h===null)return;if(r.type!=="سهرة مسائي"&&r.type!=="مبيت")return;const m=isNaN(sv)?0:t.h*sv/DIV;if(r.h!==t.h||Math.abs((+r.m||0)-m)>1e-9){r.h=t.h;r.m=m;pc=true}});if(pc){p.total=p.rows.reduce((a,r)=>a+(+r.m||0),0);ch=true}});return ch}
 let rows=[],salary="",archive=[],lastBackup="",hideSal=false;
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -436,19 +443,27 @@ const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const addDay=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return ymd(x)};
 let nt="";
-function pickType(k){nt=k;document.querySelectorAll(".tb2").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("hwrap").classList.toggle("hide",k!=="اخرى");if(k==="اخرى")setTimeout(()=>$("hrsIn").focus(),50)}
+function pickType(k){nt=k;try{clrErr()}catch(x){}document.querySelectorAll(".tb2").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("hwrap").classList.toggle("hide",k!=="اخرى");if(k==="اخرى")setTimeout(()=>$("hrsIn").focus(),50)}
 function updDn(){$("newDay").textContent=dname($("newDate").value)}
-function setND(v){$("newDate").value=v;$("newDateBtn").innerHTML=icon("i-cal")+(v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ");$("newDateBtn").classList.toggle("empty",!v);updDn()}
+function setND(v){try{clrErr()}catch(x){}$("newDate").value=v;$("newDateBtn").innerHTML=icon("i-cal")+(v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ");$("newDateBtn").classList.toggle("empty",!v);updDn()}
 function openSheet(){
-  setND("");pickType("");$("hrsIn").value="";
+  clrErr();setND("");pickType("");$("hrsIn").value="";
   $("sheet").classList.remove("hide");
 }
 function closeSheet(){$("sheet").classList.add("hide")}
+function clrErr(){const e=$("err");e.classList.add("hide");e.textContent="";["newDateBtn","types","hrsIn"].forEach(i=>$(i).classList.remove("bad"))}
+function showErr(msg,target){
+  clrErr();const e=$("err"),t=$(target);
+  e.textContent="⬆ "+msg;e.classList.remove("hide");e.classList.remove("shk");void e.offsetWidth;e.classList.add("shk");
+  t.classList.add("bad");
+  try{t.scrollIntoView({block:"nearest",behavior:"smooth"});e.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(x){}
+}
 function addEntry(keep){
-  if(!$("newDate").value){toast("اختر التاريخ");return}
-  if(allDates().has($("newDate").value)){toast("التاريخ ده مسجّل قبل كده (في الجدول أو الأرشيف)");return}
-  if(!nt){toast("اختر نوع الإضافي");return}
-  if(nt==="اخرى"&&$("hrsIn").value===""){toast("اكتب عدد الساعات");return}
+  clrErr();
+  if(!$("newDate").value){showErr("اكتب التاريخ أولا","newDateBtn");return}
+  if(allDates().has($("newDate").value)){showErr("التاريخ مكرر (مسجّل قبل كده في الجدول أو الأرشيف)","newDateBtn");return}
+  if(!nt){showErr("اختر نوع الإضافي أولا","types");return}
+  if(nt==="اخرى"&&$("hrsIn").value===""){showErr("اكتب عدد الساعات أولا","hrsIn");return}
   rows=rows.filter(r=>r.date||r.type);
   const e={date:$("newDate").value,type:nt};if(nt==="اخرى")e.h=$("hrsIn").value;
   rows.push(e);save();renderList();
@@ -512,7 +527,7 @@ $("rf").onchange=e=>{
 $("rno").onclick=()=>{pend=null;$("rcf").classList.add("hide")};
 $("rok").onclick=()=>{
   if(!pend)return;
-  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;pend=null;
+  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;pend=null;fixArch();
   if(!rows.length)rows.push({date:"",type:""});
   save();$("sal").value=salary;renderList();renderArch();updLb();$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
 };
@@ -755,7 +770,7 @@ function applyRemote(remote){
   applying=true;
   const d=remote.data||{};
   rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];
-  archive.forEach(p=>p.rows.sort(byDate));
+  archive.forEach(p=>p.rows.sort(byDate));fixArch();
   if(!rows.length)rows.push({date:"",type:""});
   save();$("sal").value=salary;renderList();renderArch();
   applying=false;
@@ -909,7 +924,7 @@ $("ssql").onclick=async()=>{try{await navigator.clipboard.writeText(SYNC_SQL);to
 window.addEventListener("online",()=>syncNow(false));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syOn()&&!syncing)syncNow(false)});
 loadSync();
-load();archive.forEach(p=>p.rows.sort(byDate));if(!rows.length)rows.push({date:"",type:""});
+load();archive.forEach(p=>p.rows.sort(byDate));const _fx=fixArch();if(!rows.length)rows.push({date:"",type:""});if(_fx)save();
 $("sal").value=salary;renderList();renderArch();updLb();applySal();
 applyTheme();applySum();updSync();updBnr();show(1);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(updPst).catch(updPst)}catch(e){updPst()}
 const authHash=location.hash.includes("access_token");
