@@ -254,6 +254,18 @@ body .dbtn,body .dbig{color:var(--acc);border-color:var(--tq)}
 body .dbig.empty{background:linear-gradient(135deg,#3ee6d6,#20CDBB);color:#04252a;border-color:transparent}
 body .cd.sel{background:var(--tq);color:#04252a}
 
+.curper{display:flex;flex-direction:column;gap:2px;margin:0 2px 10px}.curper b{font-size:1.1rem}.curper small{color:var(--mute)}
+.salrow{display:flex;gap:8px;align-items:center}.salrow input{flex:1;min-width:0}.salrow .btn{flex:none;padding:12px 24px}
+body .tab{flex-direction:column;font-size:.74rem;padding:8px 2px;gap:3px;line-height:1.2;text-align:center}
+.lvh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.lvh h3{margin:0;font-size:1rem}
+.lvg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lvc{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;text-align:right;font:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.lvc b{font-size:1.5rem;color:var(--c)}.lvc.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.lvr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.lvr:last-child{border-bottom:0}
+.lvt{font-size:.75rem;padding:2px 8px;border-radius:99px;color:#fff;background:var(--c);margin-inline-start:6px}
+.lvx{width:auto;font-size:.85rem;padding:6px 10px}
+#p4 .card{margin-bottom:12px}
+.toast{width:max-content;max-width:90vw;text-align:center;line-height:1.6}
 </style>
 </head>
 <body>
@@ -287,19 +299,20 @@ body .cd.sel{background:var(--tq);color:#04252a}
     <button class="tab" role="tab" id="t1" aria-selected="true"><svg><use href="#i-list"/></svg>الفترة الحالية</button>
     <button class="tab" role="tab" id="t3" aria-selected="false"><svg><use href="#i-chart"/></svg>الإحصائيات</button>
     <button class="tab" role="tab" id="t2" aria-selected="false"><svg><use href="#i-folder"/></svg>الأرشيف <span id="cnt"></span></button>
+    <button class="tab" role="tab" id="t4" aria-selected="false"><svg><use href="#i-cal"/></svg>إجازاتي</button>
   </div>
 
   <section id="p1">
+    <div class="curper" id="curper"></div>
     <div class="card salcard" id="salcard">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><label for="sal" class="sallbl"><svg><use href="#i-wallet"/></svg>المرتب</label><button id="eye" class="eyeb" type="button"></button></div>
-      <input id="sal" type="text" inputmode="decimal" autocomplete="off" placeholder="اكتب المرتب هنا">
+      <div class="salrow"><input id="sal" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="اكتب المرتب هنا"><button class="btn hide" id="saldone" type="button">تم</button></div>
     </div>
     <div id="list"></div>
     <div class="btns">
       <button class="btn ghost" id="add" type="button"><svg><use href="#i-plus"/></svg>إضافة يوم</button>
-      <button class="btn" id="close" type="button"><svg><use href="#i-save"/></svg>حفظ الفترة في الأرشيف</button>
     </div>
-    <p class="note">عند الحفظ تنتقل الأيام للأرشيف وتبدأ فترة جديدة فارغة.</p>
+    <p class="note">الفترة بتتحفظ في الأرشيف تلقائيًا من يوم ٢١ كل شهر.</p>
   </section>
 
   <section id="p3" class="hide"><div id="sum"></div></section>
@@ -316,6 +329,14 @@ body .cd.sel{background:var(--tq);color:#04252a}
     <div class="card" id="synccard"><h3 style="margin:0 0 6px;font-size:1rem">حسابي والمزامنة السحابية</h3><div class="note" id="syncst" style="margin:0 0 10px;white-space:pre-line"></div><div class="btns" id="syncbtns"></div></div>
     <div id="arch"></div>
   </section>
+  <section id="p4" class="hide">
+    <div class="card">
+      <div class="lvh"><button class="cnav" id="lyPrev" type="button" aria-label="السنة السابقة">▶</button><h3 id="lyTitle"></h3><button class="cnav" id="lyNext" type="button" aria-label="السنة التالية">◀</button></div>
+      <div class="lvg" id="lvStats"></div>
+    </div>
+    <div class="card hide" id="lvDetail"></div>
+    <div class="btns"><button class="btn" id="lvAdd" type="button"><svg><use href="#i-plus"/></svg>إضافة إجازة</button></div>
+  </section>
 </div>
 <div id="sheet" class="sheet hide" role="dialog" aria-label="إضافة يوم"><div class="panel">
   <h2>إضافة يوم</h2>
@@ -328,6 +349,17 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <div id="err" class="errmsg hide" role="alert" aria-live="assertive"></div>
   <div class="btns" style="margin-top:14px"><button class="btn" id="ok" type="button">إضافة</button><button class="btn ghost" id="ok2" type="button">إضافة ومتابعة</button></div>
   <button class="btn ghost cancel" id="cancel" type="button" style="width:100%;margin-top:8px">إلغاء</button>
+</div></div>
+<div id="lsheet" class="sheet hide" role="dialog" aria-label="إضافة إجازة"><div class="panel">
+  <h2>إضافة إجازة</h2>
+  <label for="lDateBtn">التاريخ</label>
+  <input id="lDate" type="hidden"><button id="lDateBtn" class="dbig empty" type="button"><svg><use href="#i-cal"/></svg>اضغط لاختيار التاريخ</button>
+  <div class="dn" id="lDay"></div>
+  <label style="margin-top:12px">نوع الإجازة</label>
+  <div id="ltypes" class="tgrid"></div>
+  <div id="lerr" class="errmsg hide" role="alert" aria-live="assertive"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="lok" type="button">إضافة</button><button class="btn ghost" id="lok2" type="button">إضافة ومتابعة</button></div>
+  <button class="btn ghost cancel" id="lcancel" type="button" style="width:100%;margin-top:8px">إلغاء</button>
 </div></div>
 <div id="ssheet" class="sheet hide" role="dialog" aria-label="الحساب"><div class="panel">
   <h2 id="stitle">حسابك</h2>
@@ -364,26 +396,48 @@ body .cd.sel{background:var(--tq);color:#04252a}
 <script src="config.js"></script>
 <script>
 const OT_CONFIG=Object.assign({url:"",key:""},window.OT_CONFIG||{});
-const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.475,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.8,c:"#15803d",e:"🛏️"},"روحت ٤":{h:0,c:"#0e7490",e:"🚗"},"اجازة":{h:0,c:"#be185d",e:"🏖️"},"اخرى":{h:null,c:"#475569",e:"✏️"}};
+const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.475,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.8,c:"#15803d",e:"🛏️"},"روحت ٤":{h:0,c:"#0e7490",e:"🚗",x:1},"اجازة":{h:0,c:"#be185d",e:"🏖️",x:1},"اخرى":{h:null,c:"#475569",e:"✏️"}};
 const DIV=210;
+const MNAME=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const p2=n=>String(n).padStart(2,"0");
+function cycleOf(d){const y=+d.slice(0,4),m=+d.slice(5,7),dd=+d.slice(8,10);let ey=y,em=m;if(dd>=21){em++;if(em>12){em=1;ey++}}let sy=ey,sm=em-1;if(sm<1){sm=12;sy--}return{key:ey+"-"+p2(em),from:sy+"-"+p2(sm)+"-21",to:ey+"-"+p2(em)+"-20"}}
+const keyTitle=k=>"اضافي شهر "+MNAME[+k.slice(5,7)-1];
+const pkey=p=>p.key||((p.to||p.from)?cycleOf(p.to||p.from).key:"");
+const ptitle=p=>{const k=pkey(p);return k?keyTitle(k):"فترة محفوظة"};
+const latestKey=()=>archive.reduce((a,p)=>pkey(p)>a?pkey(p):a,"");
+function archSnap(list,sal){return list.map(r=>{const h=hrs(r),x=parseFloat(sal);return{date:r.date,type:r.type,h:h,m:(h===null||isNaN(x))?0:h*x/DIV}})}
+function addToArchive(c,list){
+  let p=archive.filter(x=>pkey(x)===c.key).pop();
+  if(!p){p={id:"c-"+c.key,key:c.key,from:c.from,to:c.to,salary,total:0,rows:[]};archive.push(p);archive.sort((a,b)=>pkey(a).localeCompare(pkey(b)))}
+  p.rows=p.rows.concat(archSnap(list,p.salary));p.rows.sort(byDate);p.total=p.rows.reduce((a,r)=>a+(+r.m||0),0);return p}
+function autoArchive(){
+  const cc=cycleOf(ymd(new Date())).key,g={};
+  rows.forEach(r=>{if(r.date){const k=cycleOf(r.date).key;if(k<cc)(g[k]=g[k]||[]).push(r)}});
+  const ks=Object.keys(g).sort();if(!ks.length)return;
+  rows=rows.filter(r=>!(r.date&&cycleOf(r.date).key<cc));
+  ks.forEach(k=>addToArchive(cycleOf(g[k][0].date),g[k]));
+  save();renderList();renderArch();
+  toast("تم حفظ "+ks.map(k=>"«"+keyTitle(k)+"»").join(" و")+" في الأرشيف تلقائيًا",6000);
+}
 function fixArch(){let ch=false;(archive||[]).forEach(p=>{if(!p||!Array.isArray(p.rows))return;let pc=false;const sv=parseFloat(p.salary);p.rows.forEach(r=>{const t=TYPES[r.type];if(!t||r.type==="اخرى"||t.h===null)return;if(r.type!=="سهرة مسائي"&&r.type!=="مبيت")return;const m=isNaN(sv)?0:t.h*sv/DIV;if(r.h!==t.h||Math.abs((+r.m||0)-m)>1e-9){r.h=t.h;r.m=m;pc=true}});if(pc){p.total=p.rows.reduce((a,r)=>a+(+r.m||0),0);ch=true}});return ch}
-let rows=[],salary="",archive=[],lastBackup="",hideSal=false;
+let rows=[],salary="",archive=[],leaves=[],lastBackup="",hideSal=false;
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-function load(){try{let d=JSON.parse(localStorage.getItem("ot2")||localStorage.getItem("ot")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal}}catch(e){}}
-function save(){try{localStorage.setItem("ot2",JSON.stringify({rows,salary,archive,lastBackup,hideSal}))}catch(e){}try{onSaved()}catch(e){}}
+function load(){try{let d=JSON.parse(localStorage.getItem("ot2")||localStorage.getItem("ot")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];leaves=Array.isArray(d.leaves)?d.leaves:[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal}}catch(e){}}
+function save(){try{localStorage.setItem("ot2",JSON.stringify({rows,salary,archive,leaves,lastBackup,hideSal}))}catch(e){}try{onSaved()}catch(e){}}
 const hrs=r=>{const t=TYPES[r.type];if(!t)return null;if(r.type==="اخرى"){const v=parseFloat(r.h);return isNaN(v)?null:v}return t.h};
 const money=(r,s)=>{const h=hrs(r),x=parseFloat(s);return(h===null||isNaN(x))?0:h*x/DIV};
 const dname=d=>{if(!d)return"";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long"})}catch(e){return""}};
 const dfull=d=>{if(!d)return"—";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}};
 const icon=n=>`<svg><use href="#${n}"/></svg>`;
-function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function toast(t,ms){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),ms||2200)}
 
 function chipsHtml(c){const k=Object.keys(TYPES).filter(x=>c[x]>0);return k.length?k.map(x=>`<span class="chip" style="--c:${TYPES[x].c}">${TYPES[x].e} ${x}: <b>${c[x]}</b></span>`).join(""):'<span style="color:var(--mute)">لا توجد أيام</span>'}
 function summarize(list){const counts={};let hours=0,total=0,days=0;list.forEach(r=>{if(!r.type)return;days++;counts[r.type]=(counts[r.type]||0)+1;hours+=r.h||0;total+=r.m||0});return{counts,hours,total,days}}
 const snap=()=>rows.map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,salary)}));
 const nh=h=>String(+(h||0).toFixed(3));
 function renderList(){
+  {const cy=cycleOf(ymd(new Date()));$("curper").innerHTML=`<b>${keyTitle(cy.key)}</b><small>الفترة من ${dfull(cy.from)} حتى ${dfull(cy.to)}</small>`}
   rows=rows.filter(r=>r.date||r.type);
   rows.sort(byDate);
   const L=$("list");L.innerHTML="";
@@ -415,35 +469,35 @@ function totals(){
   const hb={};snap().forEach(r=>{if(r.type)hb[r.type]=(hb[r.type]||0)+(r.h||0)});
   $("sum").innerHTML=`<div class="card"><h3 style="margin:0 0 12px;font-size:1rem">إحصائيات الفترة الحالية</h3><div class="tiles">${Object.keys(TYPES).filter(k=>S.counts[k]>0).map(k=>`<div class="tile" style="--c:${TYPES[k].c};${S.counts[k]?"":"opacity:.72"}"><span class="te">${TYPES[k].e}</span><div><small>${k}</small><b>${S.counts[k]||0}</b></div><small class="th">${nh(hb[k])} ساعة</small></div>`).join("")||'<div class="note">لا توجد أيام</div>'}</div></div>`;
 }
-function roTable(p){
+function roTable(p,del){
   let th=0,tm=0;
   const body=p.rows.map((r,i)=>{const t=TYPES[r.type],h=r.h==null?0:+r.h,m=+r.m||0;th+=h;tm+=m;
-    return `<tr${t?` style="--c:${t.c}"`:""}><td class="rn">${i+1}</td><td><div class="dt"><span class="dtx">${r.date?r.date.replace(/-/g,"/"):"—"}</span><span class="day">${dname(r.date)}</span></div></td><td class="ty">${t?t.e+" ":""}${r.type||"—"}</td><td class="n"><span class="hb">${r.h==null?"—":nh(h)}</span></td><td class="n col-amt"><span class="amt${m?"":" z"}">${fmt(m)}</span></td></tr>`}).join("");
-  return `<div class="tcard2"><table class="tb"><thead><tr><th>#</th><th>اليوم والتاريخ</th><th>نوع الإضافي</th><th>عدد الساعات</th><th class="col-amt">قيمة البدل</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="3">الإجمالي</td><td class="n">${nh(th)}</td><td class="n col-amt">${fmt(tm)}</td></tr></tfoot></table></div>`}
+    return `<tr${t?` style="--c:${t.c}"`:""}><td class="rn">${i+1}</td><td><div class="dt"><span class="dtx">${r.date?r.date.replace(/-/g,"/"):"—"}</span><span class="day">${dname(r.date)}</span></div></td><td class="ty">${t?t.e+" ":""}${r.type||"—"}</td><td class="n"><span class="hb">${r.h==null?"—":nh(h)}</span></td><td class="n col-amt"><span class="amt${m?"":" z"}">${fmt(m)}</span></td>${del?`<td><button type="button" class="xb dday" data-i="${i}" aria-label="حذف اليوم">✕</button></td>`:""}</tr>`}).join("");
+  return `<div class="tcard2"><table class="tb"><thead><tr><th>#</th><th>اليوم والتاريخ</th><th>نوع الإضافي</th><th>عدد الساعات</th><th class="col-amt">قيمة البدل</th>${del?"<th>حذف</th>":""}</tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="3">الإجمالي</td><td class="n">${nh(th)}</td><td class="n col-amt">${fmt(tm)}</td>${del?"<td></td>":""}</tr></tfoot></table></div>`}
 function renderArch(){
   $("cnt").textContent=archive.length?"("+archive.length+")":"";
-  const A=$("arch");A.innerHTML="";
+  const A=$("arch");const op=new Set([...A.querySelectorAll("details[open]")].map(x=>x.dataset.id));A.innerHTML="";
   if(!archive.length){A.innerHTML='<div class="card empty">الأرشيف فاضي. لما تحفظ فترة هتظهر هنا وتقدر تفتحها في أي وقت.</div>';return}
   archive.slice().reverse().forEach(p=>{
-    const d=document.createElement("details");d.className="card arch";const S=summarize(p.rows);
-        d.innerHTML=`<summary><div><h3>${dfull(p.from)} ← ${dfull(p.to)}</h3><small style="color:var(--mute)">المرتب ${hideSal?"••••":fmt(+p.salary||0)} · ${nh(S.hours)} ساعة${(!hideSal&&+p.salary>0)?" · "+(p.total/+p.salary*100).toFixed(1)+"% من المرتب":""}</small></div><span class="pill">${fmt(p.total)}</span></summary><div class="chips" style="margin-top:10px">${chipsHtml(S.counts)}</div>
-    ${roTable(p)}
-    <div class="btns" style="margin-top:12px"><button class="btn imp" type="button">${icon("i-img")}إرسال كصورة (الأنسب للواتساب)</button><button class="btn xlp" type="button">${icon("i-share")}إرسال كشيت إكسيل</button><button class="btn ghost rst" type="button">${icon("i-undo")}إرجاع للجدول</button><button class="btn ghost del2" type="button">${icon("i-trash")}حذف الفترة</button></div>`;
-    d.querySelector(".imp").onclick=()=>sendImage(p);d.querySelector(".xlp").onclick=()=>sendXlsx([archInfo(p)],fileFor(p));d.querySelector(".rst").onclick=()=>askRestore(p);
+    const d=document.createElement("details");d.className="card arch";d.dataset.id=p.id;d.open=op.has(String(p.id));const S=summarize(p.rows);
+        d.innerHTML=`<summary><div><h3>${ptitle(p)}</h3><small style="color:var(--mute);display:block">الفترة من ${dfull(p.from)} حتى ${dfull(p.to)}</small><small style="color:var(--mute)">المرتب ${hideSal?"••••":fmt(+p.salary||0)} · ${nh(S.hours)} ساعة${(!hideSal&&+p.salary>0)?" · "+(p.total/+p.salary*100).toFixed(1)+"% من المرتب":""}</small></div><span class="pill">${fmt(p.total)}</span></summary><div class="chips" style="margin-top:10px">${chipsHtml(S.counts)}</div>
+    ${roTable(p,true)}
+    <div class="btns" style="margin-top:12px"><button class="btn imp" type="button">${icon("i-img")}إرسال كصورة (الأنسب للواتساب)</button><button class="btn xlp" type="button">${icon("i-share")}إرسال كشيت إكسيل</button><button class="btn ghost del2" type="button">${icon("i-trash")}حذف الفترة</button></div>`;
+    d.querySelector(".imp").onclick=()=>sendImage(p);d.querySelector(".xlp").onclick=()=>sendXlsx([archInfo(p)],fileFor(p));d.querySelectorAll(".dday").forEach(b=>{let ar=false;b.onclick=()=>{if(!ar){ar=true;b.textContent="تأكيد؟";setTimeout(()=>{ar=false;b.textContent="✕"},2500)}else{p.rows.splice(+b.dataset.i,1);p.total=p.rows.reduce((a,r)=>a+(+r.m||0),0);save();renderArch()}}});
     const b=d.querySelector(".del2");let armed=false;
     b.addEventListener("click",()=>{if(!armed){armed=true;b.textContent="اضغط للتأكيد";setTimeout(()=>{armed=false;b.innerHTML=icon("i-trash")+"حذف الفترة"},2500)}else{archive=archive.filter(x=>x.id!==p.id);save();renderArch()}});
     A.appendChild(d);
   });
 }
 function show(n){
-  [1,2,3].forEach(k=>{$("p"+k).classList.toggle("hide",n!==k);$("t"+k).setAttribute("aria-selected",n===k)});
+  [1,2,3,4].forEach(k=>{$("p"+k).classList.toggle("hide",n!==k);$("t"+k).setAttribute("aria-selected",n===k)});
 }
-$("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);$("t3").onclick=()=>show(3);
+$("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);$("t3").onclick=()=>show(3);$("t4").onclick=()=>show(4);
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const addDay=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return ymd(x)};
 let nt="";
-function pickType(k){nt=k;try{clrErr()}catch(x){}document.querySelectorAll(".tb2").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("hwrap").classList.toggle("hide",k!=="اخرى");if(k==="اخرى")setTimeout(()=>$("hrsIn").focus(),50)}
+function pickType(k){nt=k;try{clrErr()}catch(x){}document.querySelectorAll("#types .tb2").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("hwrap").classList.toggle("hide",k!=="اخرى");if(k==="اخرى")setTimeout(()=>$("hrsIn").focus(),50)}
 function updDn(){$("newDay").textContent=dname($("newDate").value)}
 function setND(v){try{clrErr()}catch(x){}$("newDate").value=v;$("newDateBtn").innerHTML=icon("i-cal")+(v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ");$("newDateBtn").classList.toggle("empty",!v);updDn()}
 function openSheet(){
@@ -464,13 +518,18 @@ function addEntry(keep){
   if(allDates().has($("newDate").value)){showErr("التاريخ مكرر (مسجّل قبل كده في الجدول أو الأرشيف)","newDateBtn");return}
   if(!nt){showErr("اختر نوع الإضافي أولا","types");return}
   if(nt==="اخرى"&&$("hrsIn").value===""){showErr("اكتب عدد الساعات أولا","hrsIn");return}
-  rows=rows.filter(r=>r.date||r.type);
   const e={date:$("newDate").value,type:nt};if(nt==="اخرى")e.h=$("hrsIn").value;
-  rows.push(e);save();renderList();
-  if(keep){setND("");pickType("");$("hrsIn").value="";toast("تمت الإضافة")}
-  else{closeSheet();toast("تمت الإضافة")}
+  const c=cycleOf(e.date),cc=cycleOf(ymd(new Date())).key;let msg="تمت الإضافة",ms;
+  if(c.key<cc){
+    const lk=latestKey();
+    if(lk&&c.key<lk){showErr("التاريخ ده أقدم من آخر فترة محفوظة ("+keyTitle(lk)+"). الإضافة للأرشيف بتنفع لآخر فترة محفوظة بس","newDateBtn");return}
+    addToArchive(c,[e]);save();renderArch();
+    msg="تمت الإضافة. اليوم "+e.date.replace(/-/g,"/")+" اتحفظ تلقائيًا في «"+keyTitle(c.key)+"» في الأرشيف";ms=6000;
+  }else{rows=rows.filter(r=>r.date||r.type);rows.push(e);save();renderList()}
+  if(keep){setND("");pickType("");$("hrsIn").value="";toast(msg,ms)}
+  else{closeSheet();toast(msg,ms)}
 }
-Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
+Object.keys(TYPES).filter(k=>!TYPES[k].x).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
 $("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),allDates());
 const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DW=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
@@ -482,7 +541,7 @@ function renderCal(){
   const off=(new Date(cY,cM,1).getDay()+1)%7,dim=new Date(cY,cM+1,0).getDate(),td=ymd(new Date());
   let h="";for(let i=0;i<off;i++)h+="<div></div>";
   for(let d=1;d<=dim;d++){const v=cY+"-"+pad(cM+1)+"-"+pad(d);h+=`<button type="button" class="cd${v===cSel?" sel":""}${v===td?" tod":""}${(off+d-1)%7===6?" fri":""}${cUsed.has(v)?" used":""}" data-v="${v}"${cUsed.has(v)?" disabled":""}>${d}</button>`}
-  $("cdays").innerHTML=h;$("chint").textContent=cUsed.size?"الأيام الباهتة مسجّلة بالفعل (في الجدول أو الأرشيف) ومش ممكن تتكرر.":"";
+  $("cdays").innerHTML=h;$("chint").textContent=cUsed.size?"الأيام الباهتة مسجّلة بالفعل ومش ممكن تتكرر.":"";
   $("cdays").querySelectorAll(".cd").forEach(b=>b.onclick=()=>pickDay(b.dataset.v));
 }
 function pickDay(v){$("cal").classList.add("hide");if(cCb)cCb(v)}
@@ -494,19 +553,6 @@ $("ok").onclick=()=>addEntry(false);$("ok2").onclick=()=>addEntry(true);$("cance
 $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
 $("add").onclick=openSheet;
 $("sal").addEventListener("input",e=>{salary=normNum(e.target.value);save();renderList()});
-$("close").onclick=()=>{
-  const used=rows.filter(r=>r.type);
-  if(!used.length){toast("أضف يوم واحد على الأقل");return}
-  const S=summarize(snap());
-  ask("حفظ الفترة في الأرشيف؟",S.days+" يوم · "+nh(S.hours)+" ساعة · إجمالي "+fmt(S.total)+"\nالأيام هتنتقل للأرشيف والجدول هيتفرّغ. وتقدر ترجعها من الأرشيف في أي وقت.",[{label:"نعم، احفظ الفترة",fn:doClose},{label:"إلغاء",ghost:1}]);
-};
-function doClose(){
-  const dates=rows.map(r=>r.date).filter(Boolean).sort();
-  const snap=rows.map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,salary)}));
-  archive.push({id:Date.now(),from:dates[0]||"",to:dates[dates.length-1]||"",salary,total:snap.reduce((a,r)=>a+r.m,0),rows:snap});
-  rows=[];save();renderList();renderArch();toast("تم حفظ الفترة في الأرشيف");show(2);
-
-}
 function updLb(){$("lb").textContent=lastBackup?"آخر نسخة احتياطية: "+dfull(lastBackup):"احفظ نسخة من بياناتك وأرشيفك في ملف على موبايلك."}
 let pend=null;
 $("rs").onclick=()=>$("rf").click();
@@ -527,9 +573,9 @@ $("rf").onchange=e=>{
 $("rno").onclick=()=>{pend=null;$("rcf").classList.add("hide")};
 $("rok").onclick=()=>{
   if(!pend)return;
-  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;pend=null;fixArch();
+  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;if(Array.isArray(pend.leaves))leaves=pend.leaves;pend=null;fixArch();
   if(!rows.length)rows.push({date:"",type:""});
-  save();$("sal").value=salary;renderList();renderArch();updLb();$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
+  save();$("sal").value=salary;renderList();renderArch();renderLeaves();updLb();setTimeout(autoArchive,2500);$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
 };
 function allDates(ex){const d=new Set();rows.forEach((r,j)=>{if(j!==ex&&r.date)d.add(r.date)});archive.forEach(p=>p.rows.forEach(r=>{if(r.date)d.add(r.date)}));return d}
 const byDate=(a,b)=>(a.date||"9999-99-99").localeCompare(b.date||"9999-99-99");
@@ -635,7 +681,7 @@ function buildXlsx(infos,types,dn){
 const MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const dnX=d=>d?dname(d):"";
 const fileFor=p=>"overtime-"+(p.from||"period")+"_"+(p.to||"")+".xlsx";
-function archInfo(p,n){return{title:"فترة محفوظة",sheetName:"فترة "+(n||""),from:p.from,to:p.to,salary:hideSal?null:(+p.salary||0),rows:p.rows}}
+function archInfo(p,n){return{title:ptitle(p),sheetName:ptitle(p)+(n?" "+n:""),from:p.from,to:p.to,salary:hideSal?null:(+p.salary||0),rows:p.rows}}
 async function shareFile(data,fname,mime,alt,quiet){
   const mk=m=>{try{return new File([data],fname,{type:m})}catch(e){return null}};
   for(const m of [mime].concat(alt?[alt]:[])){
@@ -699,7 +745,7 @@ async function sendImage(p){
 /* ================= نسخ احتياطي + مزامنة سحابية ================= */
 let bnrOff=false;
 async function doBackup(){
-  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive};
+  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive,leaves};
   const ok=await shareFile(JSON.stringify(data),"overtime-backup-"+ymd(new Date())+".json","application/json","text/plain",true);
   if(ok){lastBackup=ymd(new Date());save();updLb();updBnr()}
 }
@@ -739,7 +785,7 @@ function onSaved(){if(syOn()&&!applying){sy.dirty=true;saveSync();schedPush()}up
 function schedPush(){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(false),2500)}
 const canon=o=>Array.isArray(o)?"["+o.map(canon).join(",")+"]":(o&&typeof o==="object")?"{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+canon(o[k])).join(",")+"}":JSON.stringify(o);
 const hasData=()=>rows.some(r=>r.date||r.type)||archive.length>0||!!salary;
-const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive}));
+const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive,leaves}));
 const fmtT=i=>{try{return new Date(i).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return i}};
 function errAr(d){
   const m=String((d&&(d.msg||d.message||d.error_description||d.error))||"");
@@ -769,13 +815,13 @@ function setSt(t){syStatus=t;updSync()}
 function applyRemote(remote){
   applying=true;
   const d=remote.data||{};
-  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];
+  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];if(Array.isArray(d.leaves))leaves=d.leaves;
   archive.forEach(p=>p.rows.sort(byDate));fixArch();
   if(!rows.length)rows.push({date:"",type:""});
-  save();$("sal").value=salary;renderList();renderArch();
+  save();$("sal").value=salary;renderList();renderArch();renderLeaves();
   applying=false;
   sy.rev=remote.rev;sy.dirty=false;sy.last=new Date().toISOString();saveSync();
-  syStatus="";updSync();updBnr();
+  syStatus="";updSync();updBnr();autoArchive();
 }
 const lastD=l=>{const d=(l||[]).map(r=>r.date).filter(Boolean).sort().pop();return d?" (آخر يوم: "+d.replace(/-/g,"/")+")":""};
 function askConflict(remote){
@@ -924,7 +970,59 @@ $("ssql").onclick=async()=>{try{await navigator.clipboard.writeText(SYNC_SQL);to
 window.addEventListener("online",()=>syncNow(false));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syOn()&&!syncing)syncNow(false)});
 loadSync();
-load();archive.forEach(p=>p.rows.sort(byDate));const _fx=fixArch();if(!rows.length)rows.push({date:"",type:""});if(_fx)save();
+/* ===== إجازاتي ===== */
+const LT={"اعتيادية":"#15803d","عارضة":"#d97706","مرضي":"#dc2626","إجازة بإذن":"#2563eb","غياب":"#64748b"};
+let lvYear=new Date().getFullYear(),lvSel="",lt="";
+const lvDates=()=>new Set(leaves.map(x=>x.date));
+function renderLeaves(){
+  $("lyTitle").textContent="إجازات سنة "+lvYear;
+  const yl=leaves.filter(x=>x.date.startsWith(String(lvYear))),cnt={};
+  yl.forEach(x=>{cnt[x.type]=(cnt[x.type]||0)+1});
+  const S=$("lvStats");S.innerHTML="";
+  const mk=(k,label,n,c)=>{const b=document.createElement("button");b.type="button";b.className="lvc"+(lvSel===k?" on":"");b.style.setProperty("--c",c);b.innerHTML="<span>"+label+"</span><b>"+n+"</b>";b.onclick=()=>{lvSel=lvSel===k?"":k;renderLeaves()};S.appendChild(b)};
+  mk("*","الإجمالي",yl.length,"var(--acc)");
+  Object.keys(LT).forEach(k=>mk(k,k,cnt[k]||0,LT[k]));
+  const D=$("lvDetail");
+  if(!lvSel){D.classList.add("hide");return}
+  const list=yl.filter(x=>lvSel==="*"||x.type===lvSel).sort((a,b)=>a.date.localeCompare(b.date));
+  D.classList.remove("hide");
+  D.innerHTML='<h3 style="margin:0 0 6px;font-size:1rem">'+(lvSel==="*"?"كل الإجازات":lvSel)+": "+list.length+(list.length===1?" يوم":" أيام")+"</h3>"+(list.length?"":'<div class="note">لا توجد أيام.</div>');
+  list.forEach(x=>{
+    const r=document.createElement("div");r.className="lvr";
+    r.innerHTML="<span><b>"+dname(x.date)+"</b> "+x.date.replace(/-/g,"/")+(lvSel==="*"?' <span class="lvt" style="--c:'+LT[x.type]+'">'+x.type+"</span>":"")+"</span>";
+    const b=document.createElement("button");b.type="button";b.className="xb lvx";b.textContent="حذف";let ar=false;
+    b.onclick=()=>{if(!ar){ar=true;b.textContent="تأكيد؟";setTimeout(()=>{ar=false;b.textContent="حذف"},2500)}else{leaves=leaves.filter(y=>y.id!==x.id);save();renderLeaves()}};
+    r.appendChild(b);D.appendChild(r)});
+}
+function clrLErr(){const e=$("lerr");e.classList.add("hide");e.textContent="";["lDateBtn","ltypes"].forEach(i=>$(i).classList.remove("bad"))}
+function showLErr(msg,t){clrLErr();const e=$("lerr");e.textContent="⬆ "+msg;e.classList.remove("hide");e.classList.remove("shk");void e.offsetWidth;e.classList.add("shk");$(t).classList.add("bad");try{$(t).scrollIntoView({block:"nearest",behavior:"smooth"});e.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(x){}}
+function setLD(v){clrLErr();$("lDate").value=v;$("lDateBtn").innerHTML=icon("i-cal")+(v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ");$("lDateBtn").classList.toggle("empty",!v);$("lDay").textContent=dname(v)}
+function pickLT(k){lt=k;clrLErr();document.querySelectorAll("#ltypes .tb2").forEach(b=>b.classList.toggle("on",b.dataset.k===k))}
+function openLSheet(){clrLErr();setLD("");pickLT("");$("lsheet").classList.remove("hide")}
+const closeLSheet=()=>$("lsheet").classList.add("hide");
+function addLeave(keep){
+  clrLErr();const v=$("lDate").value;
+  if(!v){showLErr("اكتب التاريخ أولا","lDateBtn");return}
+  if(lvDates().has(v)){showLErr("التاريخ مكرر (مسجّل قبل كده في إجازاتي)","lDateBtn");return}
+  if(!lt){showLErr("اختر نوع الإجازة أولا","ltypes");return}
+  leaves.push({id:Date.now()+Math.random().toString(36).slice(2,6),date:v,type:lt});save();
+  lvYear=+v.slice(0,4);renderLeaves();
+  if(keep){setLD("");pickLT("");toast("تمت الإضافة")}else{closeLSheet();toast("تمت الإضافة")}
+}
+Object.keys(LT).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",LT[k]);b.textContent=k;b.onclick=()=>pickLT(k);$("ltypes").appendChild(b)});
+$("lDateBtn").onclick=()=>openCal($("lDate").value,v=>setLD(v),lvDates());
+$("lvAdd").onclick=openLSheet;$("lok").onclick=()=>addLeave(false);$("lok2").onclick=()=>addLeave(true);$("lcancel").onclick=closeLSheet;
+$("lsheet").addEventListener("click",e=>{if(e.target===$("lsheet"))closeLSheet()});
+$("lyPrev").onclick=()=>{lvYear--;renderLeaves()};$("lyNext").onclick=()=>{lvYear++;renderLeaves()};
+/* زر تم للمرتب */
+$("sal").addEventListener("focus",()=>$("saldone").classList.remove("hide"));
+$("sal").addEventListener("blur",()=>$("saldone").classList.add("hide"));
+$("sal").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sal").blur()}});
+$("saldone").addEventListener("pointerdown",e=>e.preventDefault());
+$("saldone").onclick=()=>$("sal").blur();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoArchive()});
+setInterval(autoArchive,600000);
+load();archive.forEach(p=>p.rows.sort(byDate));const _fx=fixArch();if(!rows.length)rows.push({date:"",type:""});if(_fx)save();renderLeaves();autoArchive();
 $("sal").value=salary;renderList();renderArch();updLb();applySal();
 applyTheme();applySum();updSync();updBnr();show(1);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(updPst).catch(updPst)}catch(e){updPst()}
 const authHash=location.hash.includes("access_token");
