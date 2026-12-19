@@ -264,7 +264,18 @@ body .tab{flex-direction:column;font-size:.74rem;padding:8px 2px;gap:3px;line-he
 .lvr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.lvr:last-child{border-bottom:0}
 .lvt{font-size:.75rem;padding:2px 8px;border-radius:99px;color:#fff;background:var(--c);margin-inline-start:6px}
 .lvx{width:auto;font-size:.85rem;padding:6px 10px}
+#p4{position:relative;border:2px solid color-mix(in srgb,var(--acc) 55%,var(--line));border-radius:22px;padding:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 9%,transparent),transparent 45%);box-shadow:0 6px 22px color-mix(in srgb,var(--acc) 14%,transparent)}
+#p4::before{content:"";display:block;height:6px;border-radius:99px;margin:0 0 12px;background:linear-gradient(90deg,#15803d,#d97706,#dc2626,#2563eb,#64748b)}
 #p4 .card{margin-bottom:12px}
+#t4{position:relative}#t4[aria-selected="true"]{box-shadow:inset 0 -4px 0 #d97706}
+.lvc{position:relative;overflow:hidden;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px 14px;border-color:color-mix(in srgb,var(--c) 60%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 26%,var(--card)),color-mix(in srgb,var(--c) 8%,var(--card)));transition:transform .15s,box-shadow .15s}
+.lvc .lvl{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.9rem}.lvc .lve{font-size:1.05rem}
+.lvc b{font-size:1.9rem;line-height:1.1;font-weight:900}
+.lvc i{position:absolute;bottom:0;right:0;height:5px;background:var(--c);border-radius:99px 0 0 99px;opacity:.9}
+.lvc.on{transform:translateY(-2px);border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent),0 8px 18px color-mix(in srgb,var(--c) 28%,transparent)}
+.lvd{border:2px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,var(--card)),var(--card) 70%)}
+.lvdh{margin:0 0 6px;font-size:1rem;color:var(--c)}
+.lvdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-inline-end:8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
 .toast{width:max-content;max-width:90vw;text-align:center;line-height:1.6}
 </style>
 </head>
@@ -515,6 +526,7 @@ function showErr(msg,target){
 function addEntry(keep){
   clrErr();
   if(!$("newDate").value){showErr("اكتب التاريخ أولا","newDateBtn");return}
+  if(leaves.some(x=>x.date===$("newDate").value)){showErr("التاريخ ده مسجّل إجازة في «إجازاتي»، مينفعش يتسجل إضافي","newDateBtn");return}
   if(allDates().has($("newDate").value)){showErr("التاريخ مكرر (مسجّل قبل كده في الجدول أو الأرشيف)","newDateBtn");return}
   if(!nt){showErr("اختر نوع الإضافي أولا","types");return}
   if(nt==="اخرى"&&$("hrsIn").value===""){showErr("اكتب عدد الساعات أولا","hrsIn");return}
@@ -577,7 +589,8 @@ $("rok").onclick=()=>{
   if(!rows.length)rows.push({date:"",type:""});
   save();$("sal").value=salary;renderList();renderArch();renderLeaves();updLb();setTimeout(autoArchive,2500);$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
 };
-function allDates(ex){const d=new Set();rows.forEach((r,j)=>{if(j!==ex&&r.date)d.add(r.date)});archive.forEach(p=>p.rows.forEach(r=>{if(r.date)d.add(r.date)}));return d}
+function otDates(ex){const d=new Set();rows.forEach((r,j)=>{if(j!==ex&&r.date)d.add(r.date)});archive.forEach(p=>p.rows.forEach(r=>{if(r.date)d.add(r.date)}));return d}
+function allDates(ex){const d=otDates(ex);leaves.forEach(x=>d.add(x.date));return d}
 const byDate=(a,b)=>(a.date||"9999-99-99").localeCompare(b.date||"9999-99-99");
 function normNum(v){return String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫]/g,".").replace(/[,،\s]/g,"").replace(/[^0-9.]/g,"")}
 function ask(t,x,bs){
@@ -974,22 +987,26 @@ loadSync();
 const LT={"اعتيادية":"#15803d","عارضة":"#d97706","مرضي":"#dc2626","إجازة بإذن":"#2563eb","غياب":"#64748b"};
 let lvYear=new Date().getFullYear(),lvSel="",lt="";
 const lvDates=()=>new Set(leaves.map(x=>x.date));
+const LE={"اعتيادية":"🌴","عارضة":"⚡","مرضي":"🩺","إجازة بإذن":"📝","غياب":"⛔"};
 function renderLeaves(){
   $("lyTitle").textContent="إجازات سنة "+lvYear;
   const yl=leaves.filter(x=>x.date.startsWith(String(lvYear))),cnt={};
   yl.forEach(x=>{cnt[x.type]=(cnt[x.type]||0)+1});
   const S=$("lvStats");S.innerHTML="";
-  const mk=(k,label,n,c)=>{const b=document.createElement("button");b.type="button";b.className="lvc"+(lvSel===k?" on":"");b.style.setProperty("--c",c);b.innerHTML="<span>"+label+"</span><b>"+n+"</b>";b.onclick=()=>{lvSel=lvSel===k?"":k;renderLeaves()};S.appendChild(b)};
-  mk("*","الإجمالي",yl.length,"var(--acc)");
-  Object.keys(LT).forEach(k=>mk(k,k,cnt[k]||0,LT[k]));
+  const mk=(k,label,n,c,e)=>{const b=document.createElement("button");b.type="button";b.className="lvc"+(lvSel===k?" on":"");b.style.setProperty("--c",c);
+    const pc=k==="*"?100:(yl.length?Math.round(n/yl.length*100):0);
+    b.innerHTML='<span class="lvl"><span class="lve">'+e+'</span>'+label+'</span><b>'+n+'</b><i style="width:'+pc+'%"></i>';
+    b.onclick=()=>{lvSel=lvSel===k?"":k;renderLeaves()};S.appendChild(b)};
+  mk("*","الإجمالي",yl.length,"var(--acc)","📅");
+  Object.keys(LT).forEach(k=>mk(k,k,cnt[k]||0,LT[k],LE[k]));
   const D=$("lvDetail");
   if(!lvSel){D.classList.add("hide");return}
   const list=yl.filter(x=>lvSel==="*"||x.type===lvSel).sort((a,b)=>a.date.localeCompare(b.date));
-  D.classList.remove("hide");
-  D.innerHTML='<h3 style="margin:0 0 6px;font-size:1rem">'+(lvSel==="*"?"كل الإجازات":lvSel)+": "+list.length+(list.length===1?" يوم":" أيام")+"</h3>"+(list.length?"":'<div class="note">لا توجد أيام.</div>');
+  D.classList.remove("hide");D.classList.add("lvd");D.style.setProperty("--c",lvSel==="*"?"var(--acc)":LT[lvSel]);
+  D.innerHTML='<h3 class="lvdh">'+(lvSel==="*"?"📅 كل الإجازات":LE[lvSel]+" "+lvSel)+": "+list.length+(list.length===1?" يوم":" أيام")+"</h3>"+(list.length?"":'<div class="note">لا توجد أيام.</div>');
   list.forEach(x=>{
     const r=document.createElement("div");r.className="lvr";
-    r.innerHTML="<span><b>"+dname(x.date)+"</b> "+x.date.replace(/-/g,"/")+(lvSel==="*"?' <span class="lvt" style="--c:'+LT[x.type]+'">'+x.type+"</span>":"")+"</span>";
+    r.innerHTML='<span><span class="lvdot" style="--c:'+LT[x.type]+'"></span><b>'+dname(x.date)+"</b> "+x.date.replace(/-/g,"/")+(lvSel==="*"?' <span class="lvt" style="--c:'+LT[x.type]+'">'+x.type+"</span>":"")+"</span>";
     const b=document.createElement("button");b.type="button";b.className="xb lvx";b.textContent="حذف";let ar=false;
     b.onclick=()=>{if(!ar){ar=true;b.textContent="تأكيد؟";setTimeout(()=>{ar=false;b.textContent="حذف"},2500)}else{leaves=leaves.filter(y=>y.id!==x.id);save();renderLeaves()}};
     r.appendChild(b);D.appendChild(r)});
@@ -1004,13 +1021,14 @@ function addLeave(keep){
   clrLErr();const v=$("lDate").value;
   if(!v){showLErr("اكتب التاريخ أولا","lDateBtn");return}
   if(lvDates().has(v)){showLErr("التاريخ مكرر (مسجّل قبل كده في إجازاتي)","lDateBtn");return}
+  if(otDates().has(v)){showLErr("التاريخ ده مسجّل إضافي (في الجدول أو الأرشيف)، مينفعش يتسجل إجازة","lDateBtn");return}
   if(!lt){showLErr("اختر نوع الإجازة أولا","ltypes");return}
   leaves.push({id:Date.now()+Math.random().toString(36).slice(2,6),date:v,type:lt});save();
   lvYear=+v.slice(0,4);renderLeaves();
   if(keep){setLD("");pickLT("");toast("تمت الإضافة")}else{closeLSheet();toast("تمت الإضافة")}
 }
-Object.keys(LT).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",LT[k]);b.textContent=k;b.onclick=()=>pickLT(k);$("ltypes").appendChild(b)});
-$("lDateBtn").onclick=()=>openCal($("lDate").value,v=>setLD(v),lvDates());
+Object.keys(LT).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",LT[k]);b.textContent=LE[k]+" "+k;b.onclick=()=>pickLT(k);$("ltypes").appendChild(b)});
+$("lDateBtn").onclick=()=>openCal($("lDate").value,v=>setLD(v),new Set([...lvDates(),...otDates()]));
 $("lvAdd").onclick=openLSheet;$("lok").onclick=()=>addLeave(false);$("lok2").onclick=()=>addLeave(true);$("lcancel").onclick=closeLSheet;
 $("lsheet").addEventListener("click",e=>{if(e.target===$("lsheet"))closeLSheet()});
 $("lyPrev").onclick=()=>{lvYear--;renderLeaves()};$("lyNext").onclick=()=>{lvYear++;renderLeaves()};
