@@ -1,6 +1,6 @@
 {
- "name": "حاسبة بدل الوقت الإضافي",
- "short_name": "Overtime",
+ "name": "Overtime App",
+ "short_name": "Overtime App",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./index.html",
@@ -27,5 +27,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "./overtime-gdrive"
 }
